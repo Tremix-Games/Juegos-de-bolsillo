@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Impostor de bolsillo</title>
-<meta name="claude:search" content="Juego de deducción social para pasar un solo celular entre amigos, con estética de videojuego: avatares de colores, cartas que se dan vuelta para ver tu rol secreto, temporizador circular, votación y confeti. Incluye música de fondo generada en el navegador, 17 categorías y palabras propias. Todos reciben la misma palabra menos el impostor. Parecido al juego del impostor, Among Us o Spyfall. En español rioplatense.">
+<meta name="claude:search" content="Juego de deducción social para pasar un solo celular entre amigos, con estética de videojuego: avatares de colores, cartas que se dan vuelta para ver tu rol secreto, temporizador circular, votación y confeti. Incluye música de fondo generada en el navegador, 19 categorías y palabras propias. Todos reciben la misma palabra menos el impostor. Parecido al juego del impostor, Among Us o Spyfall. En español rioplatense.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -193,23 +193,25 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 <script>
 (function () {
   var WORDS = {
-    "Comidas argentinas": ["asado","empanada","milanesa","dulce de leche","fugazzeta","choripán","locro","alfajor","mate","provoleta","ñoquis","medialunas","helado de dulce de leche","sándwich de miga","pastafrola"],
-    "Animales": ["perro","gato","carpincho","pingüino","yaguareté","zorro","ballena","hornero","tucán","jirafa","elefante","tiburón","loro","vizcacha","flamenco"],
-    "Lugares": ["Obelisco","cancha","playa","supermercado","aeropuerto","hospital","kiosco","cine","colectivo","plaza","Bariloche","boliche","biblioteca","gimnasio","terminal de ómnibus"],
-    "Profesiones": ["médico","bombero","plomero","docente","taxista","arquitecto","cartero","peluquero","cocinero","abogado","mecánico","DJ","astronauta","payaso","veterinario"],
-    "Cosas de casa": ["heladera","termo","control remoto","ventilador","paraguas","llaves","cargador","espejo","ojotas","mochila","reloj","lapicera","sartén","almohada","escoba"],
-    "Fútbol": ["arco","penal","offside","hinchada","tribuna","árbitro","tarjeta roja","camiseta","técnico","VAR","córner","gambeta","pelota","vestuario","clásico"],
-    "Música": ["guitarra","cumbia","rock nacional","tango","bombo","violín","charango","reggaetón","bandoneón","piano","micrófono","cuarteto","folklore","batería","recital"],
-    "Deportes": ["tenis","natación","rugby","básquet","ciclismo","golf","boxeo","vóley","hockey","esquí","maratón","ajedrez","surf","patín","pádel"],
-    "Transportes": ["colectivo","subte","bicicleta","tren","avión","monopatín","barco","taxi","moto","helicóptero","tranvía","camión","globo aerostático","ferry","ambulancia"],
-    "Naturaleza": ["volcán","cascada","glaciar","desierto","selva","pampa","montaña","río","cueva","isla","lago","bosque","cañón","arrecife","géiser"],
-    "Ropa": ["campera","zapatillas","bufanda","gorra","pollera","anteojos","corbata","pijama","cinturón","guantes","collar","remera","sombrero","medias","traje de baño"],
-    "Bebidas": ["fernet con coca","licuado","cerveza","vino","agua con gas","café","submarino","té","jugo de naranja","gaseosa","champán","limonada","chocolate caliente","sidra","tereré"],
-    "Fiestas": ["cumpleaños","Navidad","casamiento","Año Nuevo","carnaval","egresados","fiesta de 15","brindis","torta","globos","regalos","pirotecnia","Papá Noel","pan dulce","cotillón"],
-    "Escuela": ["pizarrón","recreo","cuaderno","regla","maestra","examen","uniforme","timbre","tarea","boletín","pupitre","goma de borrar","compás","acto escolar","carpeta"],
-    "Tecnología": ["celular","wifi","auriculares","notebook","enchufe","pantalla","teclado","mouse","router","drone","impresora","batería externa","satélite","robot","contraseña"],
-    "Cuerpo humano": ["corazón","pulmón","cerebro","codo","rodilla","columna","pestaña","ombligo","hueso","estómago","tobillo","mandíbula","riñón","uña","nuca"],
-    "Cine y teatro": ["pochoclo","butaca","director","guion","estreno","actor","escenario","telón","maquillaje","claqueta","subtítulos","tráiler","alfombra roja","extra","efectos especiales"],
+    "Comidas argentinas": ["asado","empanada","milanesa","dulce de leche","fugazzeta","choripán","locro","alfajor","tostado","provoleta","ñoquis","medialunas","helado","sándwich de miga","pastafrola","pizza","hamburguesa","papas fritas","flan","tortilla","ravioles","tarta","pan","queso","chipá"],
+    "Animales": ["perro","gato","carpincho","pingüino","yaguareté","zorro","ballena","tucán","jirafa","elefante","tiburón","loro","flamenco","caballo","vaca","oveja","cerdo","gallina","pato","conejo","león","tigre","mono","oso","delfín"],
+    "Lugares": ["Obelisco","cancha","playa","supermercado","aeropuerto","hospital","kiosco","cine","plaza","boliche","biblioteca","gimnasio","escuela","banco","farmacia","panadería","museo","parque","zoológico","restaurante","iglesia","estadio","hotel","peluquería","shopping"],
+    "Profesiones": ["médico","bombero","plomero","docente","taxista","arquitecto","cartero","peluquero","cocinero","abogado","mecánico","astronauta","payaso","veterinario","policía","enfermero","carpintero","electricista","piloto","panadero","pintor","cantante","jardinero","periodista","dentista"],
+    "Cosas de casa": ["heladera","termo","control remoto","ventilador","paraguas","llaves","cargador","espejo","ojotas","mochila","reloj","lapicera","sartén","almohada","escoba","cama","silla","mesa","sillón","lámpara","televisor","cuchara","plato","vaso","toalla"],
+    "Fútbol": ["arco","penal","offside","hinchada","tribuna","árbitro","tarjeta roja","camiseta","técnico","córner","gambeta","pelota","vestuario","clásico","gol","arquero","delantero","defensor","tiro libre","falta","tarjeta amarilla","Mundial","copa","botines","festejo"],
+    "Futbolistas": ["Messi","Maradona","Cristiano Ronaldo","Neymar","Mbappé","Pelé","Di María","Dibu Martínez","Haaland","Riquelme","Batistuta","Agüero","Lautaro Martínez","Julián Álvarez","Mascherano","Zidane","Ronaldinho","Salah","Modric","Suárez","Cavani","Tevez","Enzo Fernández","Mac Allister","Paredes"],
+    "Cartas de Clash Royale": ["Caballero","Arqueras","Bárbaros","Gigante","P.E.K.K.A","Mago","Bruja","Esbirros","Montapuercos","Valquiria","Bola de fuego","Flechas","Cohete","Rayo","Duendes","Príncipe","Dragón infernal","Mosquetera","Gólem","Cañón","Furia","Esqueletos","Bombardero","Sabueso de lava","Leñador","Minero","Tronco","Mago de hielo","Globo bombástico"],
+    "Música": ["guitarra","cumbia","rock nacional","tango","bombo","violín","charango","reggaetón","piano","micrófono","cuarteto","folklore","batería","recital","canción","bajo","flauta","trompeta","saxofón","letra","banda","coro","disco","radio","baile"],
+    "Deportes": ["tenis","natación","rugby","básquet","ciclismo","golf","boxeo","vóley","hockey","esquí","maratón","ajedrez","surf","patín","pádel","atletismo","gimnasia","judo","karate","béisbol","remo","equitación","skate","handball","pesas"],
+    "Transportes": ["colectivo","subte","bicicleta","tren","avión","monopatín","barco","taxi","moto","helicóptero","tranvía","camión","globo aerostático","ferry","ambulancia","auto","remís","lancha","velero","camioneta","bote","patrullero","tractor","avioneta","trineo"],
+    "Naturaleza": ["volcán","cascada","glaciar","desierto","selva","pampa","montaña","río","cueva","isla","lago","bosque","pradera","arrecife","géiser","mar","arena","nube","lluvia","tormenta","arcoíris","sol","luna","estrella","nieve"],
+    "Ropa": ["campera","zapatillas","bufanda","gorra","pollera","anteojos","corbata","pijama","cinturón","guantes","collar","remera","sombrero","medias","traje de baño","pantalón","camisa","vestido","jean","buzo","zapatos","bermuda","botas","pañuelo","anillo"],
+    "Bebidas": ["fernet con coca","licuado","cerveza","vino","agua con gas","café","submarino","té","jugo de naranja","gaseosa","champán","limonada","chocolate caliente","sidra","tereré","agua","leche","mate","Coca-Cola","whisky","café con leche","gin tonic","vermut","cortado"],
+    "Fiestas": ["cumpleaños","Navidad","casamiento","Año Nuevo","carnaval","egresados","fiesta de 15","brindis","torta","globos","regalos","pirotecnia","Papá Noel","pan dulce","cotillón","velitas","disfraz","Halloween","Pascua","Reyes Magos","bautismo","invitación","decoración","salón de fiestas"],
+    "Escuela": ["pizarrón","recreo","cuaderno","regla","maestra","examen","uniforme","timbre","tarea","boletín","pupitre","goma de borrar","compás","acto escolar","carpeta","lápiz","tiza","fibra","libro","profesor","directora","aula","clase","calculadora","tijera","pegamento"],
+    "Tecnología": ["celular","wifi","auriculares","notebook","enchufe","pantalla","teclado","mouse","router","drone","impresora","batería externa","satélite","robot","contraseña","cámara","tablet","consola","joystick","parlante","Internet","aplicación","mensaje","videollamada","cable","pendrive"],
+    "Cuerpo humano": ["corazón","pulmón","cerebro","codo","rodilla","ombligo","hueso","estómago","tobillo","uña","cabeza","mano","pie","ojo","nariz","boca","oreja","dedo","pelo","diente","lengua","brazo","pierna","espalda","cuello"],
+    "Cine y teatro": ["pochoclo","butaca","director","guion","estreno","actor","actriz","escenario","telón","maquillaje","claqueta","subtítulos","tráiler","alfombra roja","película","entrada","comedia","terror","dibujos animados","aplausos","función","público"],
     "Tus palabras": []
   };
   var CATS = Object.keys(WORDS);
