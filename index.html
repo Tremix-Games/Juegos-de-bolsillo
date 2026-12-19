@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Impostor de bolsillo</title>
-<meta name="claude:search" content="Juego de deducción social para pasar un solo celular entre amigos, con estética de videojuego: avatares de colores, cartas que se dan vuelta para ver tu rol secreto, temporizador circular, votación y confeti. Incluye música de fondo generada en el navegador, 19 categorías y palabras propias. Todos reciben la misma palabra menos el impostor. Parecido al juego del impostor, Among Us o Spyfall. En español rioplatense.">
+<meta name="claude:search" content="Juego de deducción social para pasar un solo celular entre amigos, con estética de videojuego: avatares de colores, cartas que se dan vuelta para ver tu rol secreto, temporizador circular, votación y confeti. Tiene dos modos (clásico y asesino con detective y médico). Incluye música de fondo generada en el navegador, 19 categorías y palabras propias. Todos reciben la misma palabra menos el impostor. Parecido al juego del impostor, Among Us o Spyfall. En español rioplatense.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -165,6 +165,9 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 .banner.civ { color: var(--cyan); text-shadow: 0 5px 0 #14788A; }
 .banner.imp { color: var(--pink); text-shadow: 0 5px 0 var(--pink-edge); }
 
+.log { display: flex; flex-direction: column; gap: 10px; }
+.log .e { display: flex; align-items: center; gap: 12px; background: var(--deep); border-radius: 14px; padding: 10px 12px; font-weight: 700; }
+.log .e .tag { flex: none; }
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
 .confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: fall linear forwards; }
 @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(720deg); } }
@@ -217,7 +220,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   var CATS = Object.keys(WORDS);
   var AV = ["#FF5C7A","#FFB020","#3DD9EB","#7CE36B","#B28CFF","#FF8A3D","#4D8BFF","#F26BD6","#2FD6A3","#E6E04A","#9AA8C7","#FF7B54"];
   var app = document.getElementById("app");
-  var S = { screen: "setup", names: ["", "", "", ""], cats: {}, impostors: 1, hint: true, minutes: 0, scores: {}, g: null, err: "", sel: -1, timer: null, sound: true, flipped: false, exitArm: false, music: true, custom: "", installEvt: null, installHelp: false, installed: false };
+  var S = { screen: "setup", names: ["", "", "", ""], cats: {}, impostors: 1, hint: true, minutes: 0, scores: {}, g: null, err: "", sel: -1, timer: null, sound: true, flipped: false, exitArm: false, music: true, mode: "classic", custom: "", installEvt: null, installHelp: false, installed: false };
   S.cat = CATS[0];
   try {
     var pf = JSON.parse(localStorage.getItem("impostor-prefs") || "null");
@@ -257,7 +260,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     vote:  { bpm: 104, prog: 1, bass: 1, pad: 1, arp: 1, hat: 1, kick: 1, vol: 1.1 },
     quiet: { bpm: 60,  prog: 1, bass: 1, pad: 0, arp: 0, hat: 0, kick: 0, vol: 0.5 }
   };
-  var MM = { setup: "lobby", pass: "calm", reveal: "calm", round: "tense", vote: "vote", verdict: "quiet", end: "lobby" };
+  var MM = { setup: "lobby", pass: "calm", reveal: "calm", round: "tense", vote: "vote", verdict: "quiet", end: "lobby", kpass: "calm", kact: "calm", kres: "quiet" };
   var PROGS = [
     [{ r: 110, c: [220, 261.63, 329.63] }, { r: 103.83, c: [207.65, 261.63, 329.63] }, { r: 87.31, c: [174.61, 220, 261.63] }, { r: 82.41, c: [164.81, 207.65, 246.94] }],
     [{ r: 110, c: [220, 261.63, 329.63] }, { r: 116.54, c: [233.08, 293.66, 349.23] }, { r: 110, c: [220, 261.63, 329.63] }, { r: 82.41, c: [164.81, 207.65, 246.94] }]
@@ -352,6 +355,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 
   function start() {
     var names = S.names.map(function (n) { return n.trim(); }).filter(Boolean);
+    if (S.mode === "killer") { return startKiller(names); }
     var cw = S.custom.split(/[,\n]/).map(function (w) { return w.trim(); }).filter(Boolean).slice(0, 60);
     WORDS["Tus palabras"] = cw;
     savePrefs();
@@ -365,6 +369,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     newRound(names, cats);
   }
   function newRound(names, cats) {
+    if (!names && S.g && S.g.mode === "killer") { return startKiller(S.g.players, true); }
     names = names || S.g.players; cats = cats || [S.cat];
     var cat = pick(cats), word = pick(WORDS[cat]);
     var imp = shuffle(names.map(function (_, i) { return i; })).slice(0, S.impostors);
@@ -433,13 +438,13 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     var opts = [[0, "Sin tiempo"], [2, "2 minutos"], [3, "3 minutos"], [5, "5 minutos"], [8, "8 minutos"]].map(function (o) { return '<option value="' + o[0] + '"' + (S.minutes === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("");
     return '<div class="logo"><div class="crew">' + avatar(2, 64) + avatar(0, 84, "imp") + avatar(3, 64) + '</div><h1>IMP<span class="odd">O</span>STOR</h1><p class="sub">Una palabra, un celu y alguien que miente.</p></div>' +
       (S.installHelp && S.screen === "setup" ? installHelpHTML() : '') +
-      '<section class="panel"><span class="label">Jugadores</span>' + rows +
+      modeHTML() + '<section class="panel"><span class="label">Jugadores</span>' + rows +
       (S.names.length < 12 ? '<button class="btn small" data-act="add">+ Sumar jugador</button>' : '') + '</section>' +
-      '<section class="panel"><span class="label">Categoría</span><div class="tiles">' + tiles + '</div>' +
+      (S.mode === "classic" ? '<section class="panel"><span class="label">Categoría</span><div class="tiles">' + tiles + '</div>' +
       '<label class="label" for="custom" style="margin-top:6px">Tus palabras, separadas por coma</label><textarea id="custom" rows="2" placeholder="Ej: la abuela, el mate, Mar del Plata" maxlength="600">' + esc(S.custom) + '</textarea>' +
-      '<p class="sub" style="font-size:13px">Elegí la categoría “Tus palabras” para usarlas.</p></section>' +
+      '<p class="sub" style="font-size:13px">Elegí la categoría “Tus palabras” para usarlas.</p></section>' : '') +
       '<section class="panel"><span class="label">Reglas</span>' +
-      '<div class="field"><span>Impostores</span><div class="stepper"><button data-act="imp-" aria-label="Menos impostores">−</button><b>' + Math.min(S.impostors, mx) + '</b><button data-act="imp+" aria-label="Más impostores">+</button></div></div>' +
+      (S.mode === "classic" ? '<div class="field"><span>Impostores</span><div class="stepper"><button data-act="imp-" aria-label="Menos impostores">−</button><b>' + Math.min(S.impostors, mx) + '</b><button data-act="imp+" aria-label="Más impostores">+</button></div></div>' : '') +
       '<div class="field"><label for="mins">Tiempo para debatir</label><select id="mins" data-act="mins">' + opts + '</select></div></section>' +
       '<p class="err" role="alert">' + esc(S.err) + '</p>' +
       '<button class="btn primary" data-act="start">¡Jugar!</button>';
@@ -456,6 +461,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   }
   function viewReveal() {
     var g = S.g, i = g.reveal, imp = isImp(i), last = i === g.players.length - 1;
+    if (g.mode === "killer") return killerReveal(g, i, last);
     var back = imp
       ? '<div class="face back imp">' + avatar(i, 96, "imp") + '<span class="label">Tu rol</span><div class="word">Sos el impostor</div>' +
         '<p class="sub">Categoría: ' + esc(g.cat) + '. Disimulá.</p>' +
@@ -473,7 +479,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
       ? '<section class="panel center"><div class="ring" id="ringbox"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#3A2A6B" stroke-width="14"/><circle id="ring" cx="100" cy="100" r="88" fill="none" stroke="#FFD23F" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="0" transform="rotate(-90 100 100)"/></svg><div class="clock" id="clock">' + fmt(total) + '</div></div><button class="btn small" data-act="clock">Arrancar cuenta</button></section>'
       : '<section class="panel center"><p class="sub">Sin límite de tiempo. Voten cuando estén listos.</p></section>';
     return '<div class="stage"><span class="label">Empieza</span>' + avatar(st, 110, "", "big") + '<div class="big-name">' + esc(g.players[st]) + '</div></div>' +
-      '<section class="panel"><div class="steps"><div class="step"><i>1</i>Cada uno dice una pista de una palabra</div><div class="step"><i>2</i>Debatan quién miente</div><div class="step"><i>3</i>Voten y señalen</div></div></section>' +
+      '<section class="panel"><div class="steps"><div class="step"><i>1</i>' + (g.mode === "killer" ? "Repasen lo que pasó anoche" : "Cada uno dice una pista de una palabra") + '</div><div class="step"><i>2</i>' + (g.mode === "killer" ? "Debatan quién es el asesino" : "Debatan quién miente") + '</div><div class="step"><i>3</i>Voten y señalen</div></div></section>' +
       timer + '<button class="btn danger" data-act="vote">Ir a votar</button>';
   }
   function runClock() {
@@ -495,7 +501,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     var g = S.g, list = aliveIdx().map(function (i) {
       return '<button class="cand" data-act="sel" data-i="' + i + '" aria-pressed="' + (S.sel === i) + '">' + avatar(i, 64) + '<span>' + esc(g.players[i]) + '</span></button>';
     }).join("");
-    return '<section class="panel center"><span class="label">Hora de votar</span><h2 style="font-size:34px">¿Quién es el impostor?</h2><p class="sub">Cuenten hasta tres y señalen. El más votado queda afuera.</p></section>' +
+    return '<section class="panel center"><span class="label">Hora de votar</span><h2 style="font-size:34px">' + (g.mode === "killer" ? "¿Quién es el asesino?" : "¿Quién es el impostor?") + '</h2><p class="sub">Cuenten hasta tres y señalen. El más votado queda afuera.</p></section>' +
       '<div class="pick">' + list + '</div>' +
       '<p class="err" role="alert">' + esc(S.err) + '</p>' +
       '<button class="btn danger" data-act="confirm">Eliminar</button>' +
@@ -504,26 +510,110 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   function viewVerdict() {
     var g = S.g, i = g.out, imp = isImp(i), end = checkEnd(), remImp = aliveIdx().filter(isImp).length;
     return '<div class="stage shake"><span class="label">Eliminado</span>' + avatar(i, 160, imp ? "imp" : "", "big") + '<div class="big-name">' + esc(g.players[i]) + '</div>' +
-      '<div><span class="stamp ' + (imp ? "imp" : "civ") + '">' + (imp ? "Era impostor" : "Era inocente") + '</span></div>' +
-      (!end ? '<p class="sub" style="margin-top:10px">Quedan ' + remImp + ' impostor' + (remImp === 1 ? "" : "es") + ' entre ' + aliveIdx().length + ' jugadores.</p>' : '') + '</div>' +
-      (end ? '<button class="btn primary" data-act="finish">Ver resultado</button>' : '<button class="btn primary" data-act="next">Otra ronda de pistas</button>');
+      '<div><span class="stamp ' + (imp ? "imp" : "civ") + '">' + (g.mode === "killer" ? (imp ? "Era el asesino" : "No era el asesino") : (imp ? "Era impostor" : "Era inocente")) + '</span></div>' +
+      (!end && g.mode !== "killer" ? '<p class="sub" style="margin-top:10px">Quedan ' + remImp + ' impostor' + (remImp === 1 ? "" : "es") + ' entre ' + aliveIdx().length + ' jugadores.</p>' : '') + '</div>' +
+      (end ? '<button class="btn primary" data-act="finish">Ver resultado</button>' : '<button class="btn primary" data-act="next">' + (g.mode === "killer" ? "Empezar la noche" : "Otra ronda de pistas") + '</button>');
   }
   function viewEnd() {
     var g = S.g, civ = g.winner === "civiles";
-    var who = g.players.map(function (n, i) { return '<div class="who"><span class="nm">' + avatar(i, 36, isImp(i) ? "imp" : "") + '<span>' + esc(n) + '</span></span><span class="tag ' + (isImp(i) ? "imp" : "civ") + '">' + (isImp(i) ? "Impostor" : "Inocente") + '</span></div>'; }).join("");
+    var who = g.players.map(function (n, i) { return '<div class="who"><span class="nm">' + avatar(i, 36, isImp(i) ? "imp" : "") + '<span>' + esc(n) + '</span></span><span class="tag ' + (isImp(i) ? "imp" : "civ") + '">' + (g.mode === "killer" ? ROLE_NAMES[g.roles[i]] : (isImp(i) ? "Impostor" : "Inocente")) + '</span></div>'; }).join("");
     var order = g.players.map(function (n, i) { return i; }).sort(function (a, b) { return S.scores[g.players[b]] - S.scores[g.players[a]]; });
     var top = S.scores[g.players[order[0]]];
     var rank = order.map(function (i) { var n = g.players[i]; return '<div class="r' + (S.scores[n] === top && top > 0 ? " first" : "") + '">' + avatar(i, 34) + '<span>' + esc(n) + '</span><span class="pts">' + S.scores[n] + '</span></div>'; }).join("");
-    return '<section class="panel center"><span class="label">Ganan los</span><h2 class="banner ' + (civ ? "civ" : "imp") + '">' + (civ ? "Inocentes" : "Impostores") + '</h2>' +
-      '<p class="sub">La palabra era</p><div class="word">' + esc(g.word) + '</div><p class="sub">' + esc(g.cat) + '</p></section>' +
+    return '<section class="panel center"><span class="label">' + (g.mode === "killer" && !civ ? "Gana" : "Ganan los") + '</span><h2 class="banner ' + (civ ? "civ" : "imp") + '">' + (civ ? "Inocentes" : (g.mode === "killer" ? "El asesino" : "Impostores")) + '</h2>' +
+      (g.mode === "killer" ? '<p class="sub">El asesino era <b>' + esc(g.players[g.imp[0]]) + '</b></p></section>' : '<p class="sub">La palabra era</p><div class="word">' + esc(g.word) + '</div><p class="sub">' + esc(g.cat) + '</p></section>') +
       '<section class="panel"><span class="label">Quién era quién</span>' + who + '</section>' +
       '<section class="panel"><span class="label">Tabla de puntos</span><div class="rank">' + rank + '</div><p class="sub" style="font-size:13px">Inocentes suman 1, impostores suman 2.</p></section>' +
       '<button class="btn primary" data-act="again">Otra ronda</button>' +
       '<button class="btn small" data-act="settings">Cambiar jugadores o reglas</button>';
   }
 
+  var ROLE_NAMES = { asesino: "Asesino", detective: "Detective", medico: "Médico", civil: "Inocente" };
+  var KACT = {
+    asesino: ["Sos el asesino", "¿A quién matás esta noche?", false],
+    medico: ["Sos el médico", "¿A quién salvás esta noche?", true],
+    detective: ["Sos el detective", "¿Quién creés que es el asesino?", false],
+    civil: ["Dormís tranquilo", "Elegí a alguien para disimular. Tu elección no cuenta.", false]
+  };
+  function modeHTML() {
+    return '<section class="panel"><span class="label">Modo de juego</span><div class="tiles">' +
+      '<button class="tile" data-act="mode" data-m="classic" aria-pressed="' + (S.mode === "classic") + '">Clásico</button>' +
+      '<button class="tile" data-act="mode" data-m="killer" aria-pressed="' + (S.mode === "killer") + '">Asesino, detective y médico</button></div>' +
+      '<p class="sub" style="font-size:14px">' + (S.mode === "classic" ? "Todos tienen la misma palabra menos el impostor." : "Cada noche el asesino mata, el médico salva y el detective adivina. Mínimo 4 jugadores.") + '</p></section>';
+  }
+  function startKiller(names, keep) {
+    if (names.length < 4) { S.err = "Este modo necesita al menos 4 jugadores con nombre."; render(); return; }
+    try { localStorage.setItem("impostor-names", JSON.stringify(names)); } catch (e) {}
+    if (!keep) S.scores = {};
+    names.forEach(function (n) { if (!(n in S.scores)) S.scores[n] = 0; });
+    var o = shuffle(names.map(function (_, i) { return i; }));
+    var roles = names.map(function () { return "civil"; });
+    roles[o[0]] = "asesino"; roles[o[1]] = "detective"; roles[o[2]] = "medico";
+    S.g = { mode: "killer", players: names, cat: "", word: "", imp: [o[0]], roles: roles, alive: names.map(function () { return true; }), reveal: 0, out: -1, starter: 0, scored: false, winner: "", nightNo: 0, night: null, nres: null };
+    S.flipped = false;
+    go("pass");
+  }
+  function killerReveal(g, i, last) {
+    var role = g.roles[i];
+    var t = {
+      asesino: ["Sos el asesino", "Cada noche elegís a alguien para matar. Que no te descubran."],
+      medico: ["Sos el médico", "Cada noche salvás a una persona. Si es la víctima, no muere."],
+      detective: ["Sos el detective", "Cada noche intentás adivinar quién es el asesino."],
+      civil: ["Sos inocente", "No tenés poderes. Debatí y votá para encontrar al asesino."]
+    }[role];
+    var imp = role === "asesino";
+    var back = '<div class="face back' + (imp ? " imp" : "") + '">' + avatar(i, 96, imp ? "imp" : "") + '<span class="label">Tu rol</span><div class="word">' + t[0] + '</div><p class="sub">' + t[1] + '</p></div>';
+    return '<button class="flip' + (S.flipped ? " on" : "") + '" data-act="flip" aria-label="Dar vuelta la carta para ver tu rol"><div class="inner"><div class="face front"><div class="q">?</div><p class="label" style="color:var(--yellow)">Tocá para dar vuelta</p></div>' + back + '</div></button>' +
+      '<button id="hidebtn" class="btn primary" data-act="hide"' + (S.flipped ? "" : ' aria-disabled="true"') + '>' + (last ? "Ocultar y empezar la noche" : "Ocultar y pasar") + '</button>';
+  }
+  function startNight() {
+    var g = S.g; g.nightNo++;
+    g.night = { order: shuffle(aliveIdx()), i: 0, kill: -1, save: -1, guess: -1, sel: -1 };
+    go("kpass");
+  }
+  function viewKPass() {
+    var g = S.g, n = g.night, i = n.order[n.i];
+    return '<div class="stage"><span class="label">Noche ' + g.nightNo + ' · turno ' + (n.i + 1) + ' de ' + n.order.length + '</span>' + avatar(i, 150, "", "big") + '<p class="sub">Pasale el celu a</p><div class="big-name">' + esc(g.players[i]) + '</div></div>' +
+      '<p class="sub" style="text-align:center">Que nadie más mire la pantalla.</p>' +
+      '<button class="btn primary" data-act="ksee">Soy ' + esc(g.players[i]) + '</button>';
+  }
+  function viewKAct() {
+    var g = S.g, n = g.night, i = n.order[n.i], role = g.roles[i], t = KACT[role];
+    var list = aliveIdx().filter(function (c) { return t[2] || c !== i; }).map(function (c) {
+      return '<button class="cand" data-act="kpick" data-i="' + c + '" aria-pressed="' + (n.sel === c) + '">' + avatar(c, 64) + '<span>' + esc(g.players[c]) + (c === i ? " (vos)" : "") + '</span></button>';
+    }).join("");
+    return '<section class="panel center"><span class="label">Tu rol, ' + esc(g.players[i]) + '</span><h2 style="font-size:34px' + (role === "asesino" ? ";color:var(--pink)" : "") + '">' + t[0] + '</h2><p class="sub">' + t[1] + '</p></section>' +
+      '<div class="pick">' + list + '</div><p class="err" role="alert">' + esc(S.err) + '</p>' +
+      '<button class="btn primary" data-act="kconfirm">Confirmar</button>';
+  }
+  function endNight() {
+    var g = S.g, n = g.night, killer = g.imp[0];
+    var medIn = g.roles.some(function (r, i) { return r === "medico" && g.alive[i]; });
+    var detIn = g.roles.some(function (r, i) { return r === "detective" && g.alive[i]; });
+    var saved = n.kill === n.save;
+    g.nres = { kill: n.kill, save: n.save, guess: n.guess, medIn: medIn, detIn: detIn, saved: saved, right: detIn && n.guess === killer };
+    if (!saved && n.kill >= 0) g.alive[n.kill] = false;
+    go("kres");
+  }
+  function viewKRes() {
+    var g = S.g, r = g.nres;
+    function nm(i) { return "<b>" + esc(g.players[i]) + "</b>"; }
+    var rows = [
+      ["asesino", "El asesino atacó a " + nm(r.kill) + "."],
+      ["medico", r.medIn ? "El médico protegió a " + nm(r.save) + "." : "El médico ya no está en juego."],
+      ["detective", r.detIn ? "El detective sospechó de " + nm(r.guess) + (r.right ? " y acertó." : " y falló.") : "El detective ya no está en juego."]
+    ];
+    var log = rows.map(function (x) { return '<div class="e"><span class="tag ' + (x[0] === "asesino" ? "imp" : "civ") + '">' + ROLE_NAMES[x[0]] + '</span><span>' + x[1] + '</span></div>'; }).join("");
+    var out = (r.right ? "¡El detective atrapó al asesino! " : "") + (r.saved ? nm(r.kill) + " se salvó gracias al médico." : nm(r.kill) + " murió esta noche.");
+    var w = r.right ? "civiles" : checkEnd();
+    return '<section class="panel center"><span class="label">Noche ' + g.nightNo + '</span><h2 style="font-size:32px">Lo que pasó</h2></section>' +
+      '<section class="panel"><div class="log">' + log + '</div></section>' +
+      '<section class="panel center"><p style="font-size:18px">' + out + '</p></section>' +
+      '<button class="btn primary" data-act="kcont">' + (w ? "Ver resultado" : "Pasar al día") + '</button>';
+  }
+
   function render() {
-    var v = { setup: viewSetup, pass: viewPass, reveal: viewReveal, round: viewRound, vote: viewVote, verdict: viewVerdict, end: viewEnd }[S.screen];
+    var v = { setup: viewSetup, pass: viewPass, reveal: viewReveal, round: viewRound, vote: viewVote, verdict: viewVerdict, end: viewEnd, kpass: viewKPass, kact: viewKAct, kres: viewKRes }[S.screen];
     app.innerHTML = topbar() + '<div class="enter" style="display:flex;flex-direction:column;gap:18px;min-width:0">' + v() + '</div>';
   }
 
@@ -570,7 +660,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     else if (a === "hide") {
       if (!S.flipped) return;
       SFX.tap(); S.flipped = false;
-      if (g.reveal < g.players.length - 1) { g.reveal++; go("pass"); } else { g.starter = pick(aliveIdx()); go("round"); }
+      if (g.reveal < g.players.length - 1) { g.reveal++; go("pass"); } else { if (g.mode === "killer") startNight(); else { g.starter = pick(aliveIdx()); go("round"); } }
     }
     else if (a === "clock") { runClock(); b.hidden = true; }
     else if (a === "vote") { S.sel = -1; go("vote"); }
@@ -580,7 +670,21 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
       if (S.sel < 0) { S.err = "Elegí a quién eliminan."; render(); return; }
       g.out = S.sel; g.alive[S.sel] = false; S.sel = -1; go("verdict"); SFX.boom(); buzz([60, 40, 60]);
     }
-    else if (a === "next") { g.starter = pick(aliveIdx()); go("round"); }
+    else if (a === "next") { if (g.mode === "killer") startNight(); else { g.starter = pick(aliveIdx()); go("round"); } }
+    else if (a === "mode") { S.mode = b.dataset.m; S.err = ""; render(); }
+    else if (a === "ksee") { g.night.sel = -1; go("kact"); }
+    else if (a === "kpick") { g.night.sel = +b.dataset.i; S.err = ""; render(); }
+    else if (a === "kconfirm") {
+      var nn = g.night, who = nn.order[nn.i], rl = g.roles[who];
+      if (nn.sel < 0) { S.err = "Elegí a alguien."; render(); return; }
+      if (rl === "asesino") nn.kill = nn.sel; else if (rl === "medico") nn.save = nn.sel; else if (rl === "detective") nn.guess = nn.sel;
+      nn.i++;
+      if (nn.i < nn.order.length) go("kpass"); else endNight();
+    }
+    else if (a === "kcont") {
+      var w = g.nres.right ? "civiles" : checkEnd();
+      if (w) finish(w); else { g.starter = pick(aliveIdx()); go("round"); }
+    }
     else if (a === "finish") finish(checkEnd());
     else if (a === "again") newRound();
     else if (a === "settings") go("setup");
