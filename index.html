@@ -165,6 +165,9 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 .banner.civ { color: var(--cyan); text-shadow: 0 5px 0 #14788A; }
 .banner.imp { color: var(--pink); text-shadow: 0 5px 0 var(--pink-edge); }
 
+.overlay { position: fixed; inset: 0; z-index: 60; background: rgba(10, 6, 24, .88); overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding-block: max(16px, env(safe-area-inset-top, 0px)) 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sheet { width: 100%; max-width: 480px; background: var(--panel); border: 2px solid var(--edge); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 0 var(--deep); }
+.rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-weight: 500; }
 .log { display: flex; flex-direction: column; gap: 10px; }
 .log .e { display: flex; align-items: center; gap: 12px; background: var(--deep); border-radius: 14px; padding: 10px 12px; font-weight: 700; }
 .log .e .tag { flex: none; }
@@ -220,7 +223,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   var CATS = Object.keys(WORDS);
   var AV = ["#FF5C7A","#FFB020","#3DD9EB","#7CE36B","#B28CFF","#FF8A3D","#4D8BFF","#F26BD6","#2FD6A3","#E6E04A","#9AA8C7","#FF7B54"];
   var app = document.getElementById("app");
-  var S = { screen: "setup", names: ["", "", "", ""], cats: {}, impostors: 1, hint: true, minutes: 0, scores: {}, g: null, err: "", sel: -1, timer: null, sound: true, flipped: false, exitArm: false, music: true, mode: "classic", custom: "", installEvt: null, installHelp: false, installed: false };
+  var S = { screen: "setup", names: ["", "", "", ""], cats: {}, impostors: 1, hint: true, minutes: 0, scores: {}, g: null, err: "", sel: -1, timer: null, sound: true, flipped: false, exitArm: false, music: true, mode: "classic", saved: null, custom: "", installEvt: null, installHelp: false, installed: false };
   S.cat = CATS[0];
   try {
     var pf = JSON.parse(localStorage.getItem("impostor-prefs") || "null");
@@ -329,6 +332,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     if (M.gain && AC) M.gain.gain.setTargetAtTime(0.4 * MODES[M.mode].vol, AC.currentTime, 0.4);
   }
   document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && S.screen !== "setup" && S.screen !== "end") wake();
     if (!AC) return;
     try { if (document.hidden) AC.suspend(); else AC.resume(); } catch (e) {}
   });
@@ -337,7 +341,77 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function clearTimer() { if (S.timer) { clearInterval(S.timer); S.timer = null; } }
-  function go(screen) { clearTimer(); S.screen = screen; S.err = ""; musicMode(screen); render(); window.scrollTo(0, 0); }
+    function customWords() { return S.custom.split(/[,\n]/).map(function (w) { return w.trim(); }).filter(Boolean).slice(0, 60); }
+  function saveGame() {
+    if (!S.g) return;
+    try {
+      localStorage.setItem("impostor-save", JSON.stringify({ v: 1, t: Date.now(), screen: S.screen, g: S.g, scores: S.scores, mode: S.mode, minutes: S.minutes, impostors: S.impostors, cat: S.cat }));
+    } catch (e) {}
+    S.saved = null;
+  }
+  function clearSave() { try { localStorage.removeItem("impostor-save"); } catch (e) {} S.saved = null; }
+  function loadSave() {
+    try {
+      var sv = JSON.parse(localStorage.getItem("impostor-save") || "null");
+      if (!sv || sv.v !== 1 || !sv.g || !Array.isArray(sv.g.players)) return null;
+      if (Date.now() - sv.t > 12 * 3600 * 1000) return null;
+      if (["pass", "reveal", "round", "vote", "verdict", "kpass", "kact", "kres"].indexOf(sv.screen) < 0) return null;
+      return sv;
+    } catch (e) { return null; }
+  }
+  function resumeHTML() {
+    var sv = S.saved;
+    if (!sv) return "";
+    var mins = Math.max(1, Math.round((Date.now() - sv.t) / 60000));
+    var cuando = mins < 60 ? "hace " + mins + " min" : "hace " + Math.round(mins / 60) + " h";
+    return '<section class="panel"><span class="label">Partida sin terminar</span><p>' + (sv.mode === "killer" ? "Asesino, detective y médico" : "Clásico") + " con " + sv.g.players.map(esc).join(", ") + '.</p><p class="sub" style="font-size:13px">Se guardó ' + cuando + '.</p>' +
+      '<button class="btn primary small" data-act="resume">Seguir esa partida</button><button class="btn small" data-act="discard">Descartar</button></section>';
+  }
+  var WL = null;
+  function wake() {
+    try {
+      if (!navigator.wakeLock || WL || document.hidden) return;
+      navigator.wakeLock.request("screen").then(function (l) { WL = l; l.addEventListener("release", function () { WL = null; }); }).catch(function () {});
+    } catch (e) {}
+  }
+  function releaseWake() { try { if (WL) { WL.release(); WL = null; } } catch (e) {} }
+  function pickWord(cat) {
+    var used = {};
+    try { used = JSON.parse(localStorage.getItem("impostor-used") || "{}") || {}; } catch (e) {}
+    var u = used[cat] || [];
+    var pool = WORDS[cat].filter(function (w) { return u.indexOf(w) < 0; });
+    if (!pool.length) { u = []; pool = WORDS[cat]; }
+    var w = pick(pool); u.push(w); used[cat] = u;
+    try { localStorage.setItem("impostor-used", JSON.stringify(used)); } catch (e) {}
+    return w;
+  }
+  function rulesHTML() {
+    return '<h2 style="font-size:30px">Cómo se juega</h2>' +
+      '<span class="label">Modo clásico</span><ol class="rules">' +
+      '<li>Todos reciben la misma palabra secreta, menos el impostor, que solo sabe la categoría.</li>' +
+      '<li>Por turnos, cada uno dice una pista de una palabra. Sin nombrar la palabra secreta.</li>' +
+      '<li>Debaten y votan. El más votado queda afuera.</li>' +
+      '<li>Ganan los inocentes si sale el impostor. Gana el impostor si quedan tantos como inocentes.</li></ol>' +
+      '<span class="label">Asesino, detective y médico</span><ol class="rules">' +
+      '<li>Cada uno ve su rol en secreto. Hay un asesino, un detective y un médico.</li>' +
+      '<li>De noche, el celu pasa por todos. El asesino elige a quién matar, el médico a quién salvar y el detective a quién cree el asesino.</li>' +
+      '<li>Se muestran los resultados de la noche. Si el médico salvó a la víctima, no muere.</li>' +
+      '<li>De día debaten y votan a quién eliminar. Si el detective acierta, ganan los inocentes al instante.</li></ol>';
+  }
+  function toggleRules() {
+    var el = document.getElementById("rules");
+    if (el) { el.remove(); return; }
+    el = document.createElement("div"); el.id = "rules"; el.className = "overlay";
+    el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Cómo se juega");
+    el.innerHTML = '<div class="sheet">' + rulesHTML() + '<button class="btn primary" data-close="1">Entendido</button></div>';
+    el.addEventListener("click", function (e) { if (e.target === el || e.target.closest("[data-close]")) el.remove(); });
+    document.body.appendChild(el);
+  }
+  function go(screen) {
+    clearTimer(); S.screen = screen; S.err = ""; musicMode(screen);
+    if (screen === "setup" || screen === "end") { clearSave(); releaseWake(); } else { saveGame(); wake(); }
+    render(); window.scrollTo(0, 0);
+  }
   function aliveIdx() { return S.g.players.map(function (_, i) { return i; }).filter(function (i) { return S.g.alive[i]; }); }
   function isImp(i) { return S.g.imp.indexOf(i) > -1; }
   function maxImpostors() { var n = S.names.filter(function (n) { return n.trim(); }).length; return Math.max(1, Math.floor((n - 1) / 2)); }
@@ -371,7 +445,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   function newRound(names, cats) {
     if (!names && S.g && S.g.mode === "killer") { return startKiller(S.g.players, true); }
     names = names || S.g.players; cats = cats || [S.cat];
-    var cat = pick(cats), word = pick(WORDS[cat]);
+    var cat = pick(cats), word = pickWord(cat);
     var imp = shuffle(names.map(function (_, i) { return i; })).slice(0, S.impostors);
     names.forEach(function (n) { if (!(n in S.scores)) S.scores[n] = 0; });
     S.g = { players: names, cat: cat, word: word, imp: imp, alive: names.map(function () { return true; }), reveal: 0, out: -1, starter: 0, scored: false, winner: "" };
@@ -424,7 +498,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   function topbar() {
     return '<div class="top"><span class="mark">' + (S.screen === "setup" ? "" : "IMPOSTOR") + '</span><div class="row">' +
       (canInstall() ? '<button class="pill install" data-act="install">Instalar</button>' : '') +
-      '<button class="pill" data-act="music" aria-pressed="' + S.music + '">Música</button><button class="pill" data-act="sound" aria-pressed="' + S.sound + '">Efectos</button>' +
+      '<button class="pill" data-act="music" aria-pressed="' + S.music + '">Música</button><button class="pill" data-act="sound" aria-pressed="' + S.sound + '">Efectos</button><button class="pill" data-act="rules">Reglas</button>' +
       (S.screen !== "setup" ? '<button class="pill" data-act="exit">' + (S.exitArm ? "¿Seguro? Salir" : "Salir") + '</button>' : "") + '</div></div>';
   }
 
@@ -438,7 +512,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     var opts = [[0, "Sin tiempo"], [2, "2 minutos"], [3, "3 minutos"], [5, "5 minutos"], [8, "8 minutos"]].map(function (o) { return '<option value="' + o[0] + '"' + (S.minutes === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("");
     return '<div class="logo"><div class="crew">' + avatar(2, 64) + avatar(0, 84, "imp") + avatar(3, 64) + '</div><h1>IMP<span class="odd">O</span>STOR</h1><p class="sub">Una palabra, un celu y alguien que miente.</p></div>' +
       (S.installHelp && S.screen === "setup" ? installHelpHTML() : '') +
-      modeHTML() + '<section class="panel"><span class="label">Jugadores</span>' + rows +
+      resumeHTML() + modeHTML() + '<section class="panel"><span class="label">Jugadores</span>' + rows +
       (S.names.length < 12 ? '<button class="btn small" data-act="add">+ Sumar jugador</button>' : '') + '</section>' +
       (S.mode === "classic" ? '<section class="panel"><span class="label">Categoría</span><div class="tiles">' + tiles + '</div>' +
       '<label class="label" for="custom" style="margin-top:6px">Tus palabras, separadas por coma</label><textarea id="custom" rows="2" placeholder="Ej: la abuela, el mate, Mar del Plata" maxlength="600">' + esc(S.custom) + '</textarea>' +
@@ -671,6 +745,16 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
       g.out = S.sel; g.alive[S.sel] = false; S.sel = -1; go("verdict"); SFX.boom(); buzz([60, 40, 60]);
     }
     else if (a === "next") { if (g.mode === "killer") startNight(); else { g.starter = pick(aliveIdx()); go("round"); } }
+    else if (a === "resume") {
+      var sv = S.saved; if (!sv) return;
+      S.g = sv.g; S.scores = sv.scores || {}; S.mode = sv.mode || "classic"; S.minutes = sv.minutes || 0; S.impostors = sv.impostors || 1; S.cat = sv.cat || S.cat;
+      WORDS["Tus palabras"] = customWords();
+      if (S.g.night) S.g.night.sel = -1;
+      S.flipped = false; S.sel = -1; S.saved = null;
+      go({ reveal: "pass", kact: "kpass" }[sv.screen] || sv.screen);
+    }
+    else if (a === "discard") { clearSave(); render(); }
+    else if (a === "rules") { toggleRules(); }
     else if (a === "mode") { S.mode = b.dataset.m; S.err = ""; render(); }
     else if (a === "ksee") { g.night.sel = -1; go("kact"); }
     else if (a === "kpick") { g.night.sel = +b.dataset.i; S.err = ""; render(); }
@@ -697,6 +781,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   });
   window.addEventListener("appinstalled", function () { S.installed = true; S.installEvt = null; S.installHelp = false; render(); });
 
+  S.saved = loadSave();
   render();
 })();
 </script>
