@@ -207,7 +207,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   var CATS = Object.keys(WORDS);
   var AV = ["#FF5C7A","#FFB020","#3DD9EB","#7CE36B","#B28CFF","#FF8A3D","#4D8BFF","#F26BD6","#2FD6A3","#E6E04A","#9AA8C7","#FF7B54"];
   var app = document.getElementById("app");
-  var S = { screen: "setup", names: ["", "", "", ""], cats: {}, impostors: 1, hint: true, minutes: 3, scores: {}, g: null, err: "", sel: -1, timer: null, sound: true, flipped: false, exitArm: false, music: true, custom: "" };
+  var S = { screen: "setup", names: ["", "", "", ""], cats: {}, impostors: 1, hint: true, minutes: 0, scores: {}, g: null, err: "", sel: -1, timer: null, sound: true, flipped: false, exitArm: false, music: true, custom: "" };
   S.cat = CATS[0];
   try {
     var pf = JSON.parse(localStorage.getItem("impostor-prefs") || "null");
@@ -557,6 +557,9 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 
   render();
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); }); }
 </script>
 </body>
 </html>
