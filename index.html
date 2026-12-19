@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#170F2E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Impostor">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>Impostor de bolsillo</title>
 <meta name="claude:search" content="Juego de deducción social para pasar un solo celular entre amigos, con estética de videojuego: avatares de colores, cartas que se dan vuelta para ver tu rol secreto, temporizador circular, votación y confeti. Incluye música de fondo generada en el navegador, 17 categorías y palabras propias. Todos reciben la misma palabra menos el impostor. Parecido al juego del impostor, Among Us o Spyfall. En español rioplatense.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -56,6 +63,7 @@ p { margin: 0; }
 .pill { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--edge); background: var(--panel); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
 .top .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .pill[aria-pressed=false] { opacity: .55; text-decoration: line-through; }
+.pill.install { background: var(--yellow); border-color: var(--yellow); color: #2B1A00; }
 
 .logo { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding-top: 4px; }
 .logo .crew { display: flex; margin-bottom: -2px; }
@@ -207,7 +215,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   var CATS = Object.keys(WORDS);
   var AV = ["#FF5C7A","#FFB020","#3DD9EB","#7CE36B","#B28CFF","#FF8A3D","#4D8BFF","#F26BD6","#2FD6A3","#E6E04A","#9AA8C7","#FF7B54"];
   var app = document.getElementById("app");
-  var S = { screen: "setup", names: ["", "", "", ""], cats: {}, impostors: 1, hint: true, minutes: 0, scores: {}, g: null, err: "", sel: -1, timer: null, sound: true, flipped: false, exitArm: false, music: true, custom: "" };
+  var S = { screen: "setup", names: ["", "", "", ""], cats: {}, impostors: 1, hint: true, minutes: 0, scores: {}, g: null, err: "", sel: -1, timer: null, sound: true, flipped: false, exitArm: false, music: true, custom: "", installEvt: null, installHelp: false, installed: false };
   S.cat = CATS[0];
   try {
     var pf = JSON.parse(localStorage.getItem("impostor-prefs") || "null");
@@ -395,8 +403,20 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     document.body.appendChild(box); setTimeout(function () { box.remove(); }, 4200);
   }
 
+  function isStandalone() {
+    try { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; } catch (e) { return false; }
+  }
+  function canInstall() { return !S.installed && !isStandalone() && /^https?:$/.test(location.protocol); }
+  function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  function installHelpHTML() {
+    var how = isIOS()
+      ? 'Tocá el botón <b>Compartir</b> del navegador (el cuadrado con la flecha hacia arriba) y elegí <b>Agregar a pantalla de inicio</b>.'
+      : 'Abrí el menú del navegador (los tres puntos) y elegí <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b>.';
+    return '<section class="panel"><span class="label">Instalar el juego</span><p>' + how + '</p><p class="sub" style="font-size:13px">Queda como una app en tu celu y abre sin conexión, después de haberlo abierto un par de veces con internet.</p><button class="btn small" data-act="installclose">Entendido</button></section>';
+  }
   function topbar() {
     return '<div class="top"><span class="mark">' + (S.screen === "setup" ? "" : "IMPOSTOR") + '</span><div class="row">' +
+      (canInstall() ? '<button class="pill install" data-act="install">Instalar</button>' : '') +
       '<button class="pill" data-act="music" aria-pressed="' + S.music + '">Música</button><button class="pill" data-act="sound" aria-pressed="' + S.sound + '">Efectos</button>' +
       (S.screen !== "setup" ? '<button class="pill" data-act="exit">' + (S.exitArm ? "¿Seguro? Salir" : "Salir") + '</button>' : "") + '</div></div>';
   }
@@ -410,6 +430,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     var mx = maxImpostors();
     var opts = [[0, "Sin tiempo"], [2, "2 minutos"], [3, "3 minutos"], [5, "5 minutos"], [8, "8 minutos"]].map(function (o) { return '<option value="' + o[0] + '"' + (S.minutes === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("");
     return '<div class="logo"><div class="crew">' + avatar(2, 64) + avatar(0, 84, "imp") + avatar(3, 64) + '</div><h1>IMP<span class="odd">O</span>STOR</h1><p class="sub">Una palabra, un celu y alguien que miente.</p></div>' +
+      (S.installHelp && S.screen === "setup" ? installHelpHTML() : '') +
       '<section class="panel"><span class="label">Jugadores</span>' + rows +
       (S.names.length < 12 ? '<button class="btn small" data-act="add">+ Sumar jugador</button>' : '') + '</section>' +
       '<section class="panel"><span class="label">Categoría</span><div class="tiles">' + tiles + '</div>' +
@@ -517,7 +538,15 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     var b = e.target.closest("[data-act]"); if (!b || b.tagName === "SELECT") return;
     var a = b.dataset.act, g = S.g;
     if (a !== "flip" && a !== "hide") SFX.tap();
-    if (a === "sound") { S.sound = !S.sound; savePrefs(); render(); }
+    if (a === "install") {
+      if (S.installEvt) {
+        var ev = S.installEvt; S.installEvt = null;
+        try { ev.prompt(); ev.userChoice.then(function (r) { if (r && r.outcome === "accepted") S.installed = true; render(); }); } catch (err) { S.installHelp = true; }
+        render();
+      } else { S.installHelp = true; go("setup"); }
+    }
+    else if (a === "installclose") { S.installHelp = false; render(); }
+    else if (a === "sound") { S.sound = !S.sound; savePrefs(); render(); }
     else if (a === "music") { S.music = !S.music; if (S.music) musicStart(); else musicStop(); savePrefs(); render(); }
     else if (a === "exit") {
       if (S.exitArm) { S.exitArm = false; go("setup"); }
@@ -554,6 +583,13 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     else if (a === "again") newRound();
     else if (a === "settings") go("setup");
   });
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); S.installEvt = e;
+    var ae = document.activeElement;
+    if (!ae || (ae.tagName !== "INPUT" && ae.tagName !== "TEXTAREA")) render();
+  });
+  window.addEventListener("appinstalled", function () { S.installed = true; S.installEvt = null; S.installHelp = false; render(); });
 
   render();
 })();
