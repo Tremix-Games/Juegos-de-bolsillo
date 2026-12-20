@@ -1,7 +1,7 @@
 {
-  "name": "Impostor de bolsillo",
-  "short_name": "Impostor",
-  "description": "Juego del impostor para un solo celular",
+  "name": "Juegos de bolsillo",
+  "short_name": "Bolsillo",
+  "description": "Impostor, quién es quién y el primero en... para jugar con un solo celular",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
