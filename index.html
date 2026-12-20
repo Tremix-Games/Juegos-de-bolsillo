@@ -7,11 +7,11 @@
 <meta name="theme-color" content="#170F2E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Impostor">
+<meta name="apple-mobile-web-app-title" content="Bolsillo">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>Impostor de bolsillo</title>
-<meta name="claude:search" content="Juego de deducción social para pasar un solo celular entre amigos, con estética de videojuego: avatares de colores, cartas que se dan vuelta para ver tu rol secreto, temporizador circular, votación y confeti. Tiene dos modos (clásico y asesino con detective y médico). Incluye música de fondo generada en el navegador, 19 categorías y palabras propias. Todos reciben la misma palabra menos el impostor. Parecido al juego del impostor, Among Us o Spyfall. En español rioplatense.">
+<title>Juegos de bolsillo</title>
+<meta name="claude:search" content="Tres juegos para jugar con amigos pasando un solo celular: el impostor (palabra secreta, o asesino con detective y médico), quién es quién con preguntas de sí o no, y el primero en... para señalar a quién del grupo le pasaría cada situación. Estética de videojuego con avatares de colores, música generada en el navegador y funciona sin conexión. En español rioplatense.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -169,6 +169,16 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 .sheet { width: 100%; max-width: 480px; background: var(--panel); border: 2px solid var(--edge); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 0 var(--deep); }
 .rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-weight: 500; }
 .log { display: flex; flex-direction: column; gap: 10px; }
+.gcard { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 16px; border-radius: 20px; border: 2px solid var(--edge); background: var(--panel); color: var(--text); box-shadow: 0 6px 0 var(--deep); transition: transform .06s, box-shadow .06s; }
+.gcard:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--deep); }
+.gcard svg { flex: none; }
+.gcard b { display: block; font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1.05; letter-spacing: .01em; }
+.gcard .sub { display: block; font-size: 14px; margin-top: 4px; font-weight: 500; }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.btn.yes { --face: var(--lime); --edge-c: #3E8A33; --ink: #0C2A06; }
+.cand .vn { font-family: var(--display); font-weight: 400; font-size: 28px; color: var(--yellow); line-height: 1; }
+.bar { flex: 1; min-width: 40px; height: 12px; border-radius: 8px; background: #1B1238; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--yellow); border-radius: 8px; }
 .log .e { display: flex; align-items: center; gap: 12px; background: var(--deep); border-radius: 14px; padding: 10px 12px; font-weight: 700; }
 .log .e .tag { flex: none; }
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
@@ -223,7 +233,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   var CATS = Object.keys(WORDS);
   var AV = ["#FF5C7A","#FFB020","#3DD9EB","#7CE36B","#B28CFF","#FF8A3D","#4D8BFF","#F26BD6","#2FD6A3","#E6E04A","#9AA8C7","#FF7B54"];
   var app = document.getElementById("app");
-  var S = { screen: "setup", names: ["", "", "", ""], cats: {}, impostors: 1, hint: true, minutes: 0, scores: {}, g: null, err: "", sel: -1, timer: null, sound: true, flipped: false, exitArm: false, music: true, mode: "classic", saved: null, custom: "", installEvt: null, installHelp: false, installed: false };
+  var S = { screen: "menu", names: ["", "", "", ""], cats: {}, impostors: 1, hint: true, minutes: 0, scores: {}, g: null, err: "", sel: -1, timer: null, sound: true, flipped: false, exitArm: false, music: true, mode: "classic", saved: null, qcat: "Futbolistas", qmax: 20, ppack: "suave", prounds: 10, q: null, p: null, custom: "", installEvt: null, installHelp: false, installed: false };
   S.cat = CATS[0];
   try {
     var pf = JSON.parse(localStorage.getItem("impostor-prefs") || "null");
@@ -263,7 +273,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     vote:  { bpm: 104, prog: 1, bass: 1, pad: 1, arp: 1, hat: 1, kick: 1, vol: 1.1 },
     quiet: { bpm: 60,  prog: 1, bass: 1, pad: 0, arp: 0, hat: 0, kick: 0, vol: 0.5 }
   };
-  var MM = { setup: "lobby", pass: "calm", reveal: "calm", round: "tense", vote: "vote", verdict: "quiet", end: "lobby", kpass: "calm", kact: "calm", kres: "quiet" };
+  var MM = { setup: "lobby", pass: "calm", reveal: "calm", round: "tense", vote: "vote", verdict: "quiet", end: "lobby", kpass: "calm", kact: "calm", kres: "quiet", menu: "lobby", q_setup: "lobby", q_pass: "calm", q_see: "calm", q_play: "tense", q_guess: "tense", q_end: "lobby", p_setup: "lobby", p_round: "tense", p_res: "quiet", p_end: "lobby" };
   var PROGS = [
     [{ r: 110, c: [220, 261.63, 329.63] }, { r: 103.83, c: [207.65, 261.63, 329.63] }, { r: 87.31, c: [174.61, 220, 261.63] }, { r: 82.41, c: [164.81, 207.65, 246.94] }],
     [{ r: 110, c: [220, 261.63, 329.63] }, { r: 116.54, c: [233.08, 293.66, 349.23] }, { r: 110, c: [220, 261.63, 329.63] }, { r: 82.41, c: [164.81, 207.65, 246.94] }]
@@ -385,9 +395,8 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     try { localStorage.setItem("impostor-used", JSON.stringify(used)); } catch (e) {}
     return w;
   }
-  function rulesHTML() {
-    return '<h2 style="font-size:30px">Cómo se juega</h2>' +
-      '<span class="label">Modo clásico</span><ol class="rules">' +
+  function rulesImpostor() {
+    return '<span class="label">Modo clásico</span><ol class="rules">' +
       '<li>Todos reciben la misma palabra secreta, menos el impostor, que solo sabe la categoría.</li>' +
       '<li>Por turnos, cada uno dice una pista de una palabra. Sin nombrar la palabra secreta.</li>' +
       '<li>Debaten y votan. El más votado queda afuera.</li>' +
@@ -409,7 +418,10 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   }
   function go(screen) {
     clearTimer(); S.screen = screen; S.err = ""; musicMode(screen);
-    if (screen === "setup" || screen === "end") { clearSave(); releaseWake(); } else { saveGame(); wake(); }
+    if (IMP_SCREENS.indexOf(screen) > -1) { saveGame(); wake(); }
+    else if (screen === "end") { clearSave(); releaseWake(); }
+    else if (screen === "menu" || SETUPS.indexOf(screen) > -1 || screen === "q_end" || screen === "p_end") { releaseWake(); }
+    else { wake(); }
     render(); window.scrollTo(0, 0);
   }
   function aliveIdx() { return S.g.players.map(function (_, i) { return i; }).filter(function (i) { return S.g.alive[i]; }); }
@@ -496,10 +508,10 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     return '<section class="panel"><span class="label">Instalar el juego</span><p>' + how + '</p><p class="sub" style="font-size:13px">Queda como una app en tu celu y abre sin conexión, después de haberlo abierto un par de veces con internet.</p><button class="btn small" data-act="installclose">Entendido</button></section>';
   }
   function topbar() {
-    return '<div class="top"><span class="mark">' + (S.screen === "setup" ? "" : "IMPOSTOR") + '</span><div class="row">' +
+    return '<div class="top"><span class="mark">' + markText() + '</span><div class="row">' +
       (canInstall() ? '<button class="pill install" data-act="install">Instalar</button>' : '') +
       '<button class="pill" data-act="music" aria-pressed="' + S.music + '">Música</button><button class="pill" data-act="sound" aria-pressed="' + S.sound + '">Efectos</button><button class="pill" data-act="rules">Reglas</button>' +
-      (S.screen !== "setup" ? '<button class="pill" data-act="exit">' + (S.exitArm ? "¿Seguro? Salir" : "Salir") + '</button>' : "") + '</div></div>';
+      exitPill() + '</div></div>';
   }
 
   function viewSetup() {
@@ -599,7 +611,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
       '<section class="panel"><span class="label">Quién era quién</span>' + who + '</section>' +
       '<section class="panel"><span class="label">Tabla de puntos</span><div class="rank">' + rank + '</div><p class="sub" style="font-size:13px">Inocentes suman 1, impostores suman 2.</p></section>' +
       '<button class="btn primary" data-act="again">Otra ronda</button>' +
-      '<button class="btn small" data-act="settings">Cambiar jugadores o reglas</button>';
+      '<button class="btn small" data-act="settings">Cambiar jugadores o reglas</button><button class="btn small" data-act="tomenu">Volver al menú</button>';
   }
 
   var ROLE_NAMES = { asesino: "Asesino", detective: "Detective", medico: "Médico", civil: "Inocente" };
@@ -686,8 +698,181 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
       '<button class="btn primary" data-act="kcont">' + (w ? "Ver resultado" : "Pasar al día") + '</button>';
   }
 
+  var IMP_SCREENS = ["pass", "reveal", "round", "vote", "verdict", "kpass", "kact", "kres"];
+  var SETUPS = ["setup", "q_setup", "p_setup"];
+  var PACKS = {
+    suave: ["quedarse dormido en medio de una juntada", "llegar tarde a su propio cumpleaños", "perder el celular dentro de su casa", "olvidarse el cumpleaños de un amigo", "llorar viendo una película infantil", "pedir delivery a las tres de la mañana", "ganar un concurso de baile", "perderse yendo a un lugar que ya conoce", "adoptar diez gatos", "hacerse famoso en TikTok", "quedarse sin batería en el peor momento", "comerse la última porción sin preguntar", "cantar en un karaoke sin que se lo pidan", "hablar solo en voz alta en la calle", "irse de viaje sin avisarle a nadie", "quemar un asado", "ir al aeropuerto el día equivocado", "ir a una reunión con la ropa al revés", "olvidarse una contraseña importante", "dormirse en el cine", "prometer una dieta y romperla el mismo día", "quedarse encerrado afuera de su casa", "comprar algo que nunca va a usar", "mandar un mensaje al grupo equivocado"],
+    picante: ["chamuyarse a alguien en una fiesta", "mandar un mensaje y arrepentirse al instante", "casarse primero", "tener hijos primero", "enamorarse en un viaje", "hacerse un tatuaje del que se arrepienta", "ligarse a alguien en un casamiento", "ponerse celoso sin motivo", "stalkear a alguien en Instagram", "mentir en una entrevista de trabajo", "tener un secreto que nadie sospecha", "escribirle a su ex a las tres de la mañana", "dar el primer beso en una cita", "decir te quiero antes de tiempo", "hacer el ridículo para impresionar a alguien", "dejar a alguien en visto toda la noche", "mandar una foto a la persona equivocada", "confesar un amor secreto", "bailar pegado con un desconocido", "ir a una cita a ciegas", "volver con su ex", "enterarse de un chisme y contarlo enseguida"],
+    locuras: ["sobrevivir solo en una isla desierta", "ser abducido por extraterrestres", "ganar la lotería y perder el billete", "convertirse en presidente", "protagonizar una película de terror", "irse a vivir a una cueva", "pelearse con un pato", "dar la vuelta al mundo en bicicleta", "hacerse amigo de un fantasma", "inventar una religión", "ser arrestado por un malentendido", "ganar un reality show", "irse a vivir a la Antártida", "adoptar un cocodrilo", "ser el último en pie en un apocalipsis zombi", "quedarse atrapado en un ascensor", "descubrir un tesoro enterrado", "viajar en el tiempo y arruinar la historia", "ser perseguido por un oso", "prender fuego la cocina en un programa de cocina", "ser raptado por piratas", "vivir en un camión", "volverse millonario vendiendo algo ridículo", "inventar un idioma"]
+  };
+  var PDESC = { suave: "Manías y papelones de todos los días.", picante: "Amores, celos y cosas para ruborizarse.", locuras: "Situaciones absurdas y extremas." };
+  var PNAME = { suave: "Suave", picante: "Picante", locuras: "Locuras" };
+  function gameOf(screen) { if (screen === "menu") return "menu"; if (screen.indexOf("q_") === 0) return "quien"; if (screen.indexOf("p_") === 0) return "primero"; return "impostor"; }
+  function markText() {
+    var g = gameOf(S.screen);
+    if (g === "menu" || S.screen === "setup") return "";
+    return { impostor: "IMPOSTOR", quien: "QUIÉN ES QUIÉN", primero: "EL PRIMERO EN..." }[g];
+  }
+  function exitPill() {
+    if (S.screen === "menu") return "";
+    if (SETUPS.indexOf(S.screen) > -1) return '<button class="pill" data-act="tomenu">Menú</button>';
+    return '<button class="pill" data-act="exit">' + (S.exitArm ? "¿Seguro? Salir" : "Salir") + '</button>';
+  }
+  function filledNames() { return S.names.map(function (n) { return n.trim(); }).filter(Boolean); }
+  function playersPanel() {
+    var rows = S.names.map(function (n, i) {
+      return '<div class="row">' + avatar(i, 40) + '<input type="text" id="p' + i + '" data-i="' + i + '" value="' + esc(n) + '" placeholder="Jugador ' + (i + 1) + '" maxlength="18" autocomplete="off" aria-label="Nombre del jugador ' + (i + 1) + '">' +
+        (S.names.length > 3 ? '<button class="x" data-act="del" data-i="' + i + '" aria-label="Sacar jugador ' + (i + 1) + '">×</button>' : '') + '</div>';
+    }).join("");
+    return '<section class="panel"><span class="label">Jugadores</span>' + rows + (S.names.length < 12 ? '<button class="btn small" data-act="add">+ Sumar jugador</button>' : '') + '</section>';
+  }
+  function scoreboardHTML(names, get) {
+    var order = names.map(function (n, i) { return i; }).sort(function (a, b) { return get(b) - get(a); });
+    var top = get(order[0]);
+    return '<section class="panel"><span class="label">Tabla de puntos</span><div class="rank">' + order.map(function (i) {
+      return '<div class="r' + (get(i) === top && top > 0 ? " first" : "") + '">' + avatar(i, 34) + '<span>' + esc(names[i]) + '</span><span class="pts">' + get(i) + '</span></div>';
+    }).join("") + '</div></section>';
+  }
+  function rulesHTML() {
+    var g = gameOf(S.screen), out = '<h2 style="font-size:30px">Cómo se juega</h2>';
+    if (g === "menu" || g === "impostor") out += '<span class="label" style="color:var(--yellow)">Impostor</span>' + rulesImpostor();
+    if (g === "menu" || g === "quien") out += '<span class="label" style="color:var(--yellow)">Quién es quién</span><ol class="rules">' +
+      '<li>Una persona piensa algo de la categoría elegida. El celu se lo muestra en secreto.</li>' +
+      '<li>Los demás hacen preguntas que se contesten con sí o no, y quien piensa toca Sí o No en el celu.</li>' +
+      '<li>Si alguien quiere adivinar, lo marcan en el celu. Si acierta, suma 1 punto. Si falla, cuenta como una pregunta.</li>' +
+      '<li>Si se acaban las preguntas y nadie adivinó, quien pensaba suma 2 puntos. Después le toca a la siguiente persona.</li></ol>';
+    if (g === "menu" || g === "primero") out += '<span class="label" style="color:var(--yellow)">El primero en...</span><ol class="rules">' +
+      '<li>El celu lee una situación: ¿Quién sería el primero en...?</li>' +
+      '<li>A la cuenta de tres, todos señalan a la persona del grupo que elegirían.</li>' +
+      '<li>Una persona cuenta los dedos y toca cada nombre en el celu una vez por voto.</li>' +
+      '<li>Se muestra quién fue el más votado. Al final hay un resumen con los títulos de la noche.</li></ol>';
+    return out;
+  }
+  function viewMenu() {
+    function card(g, icon, title, desc) { return '<button class="gcard" data-act="open" data-g="' + g + '">' + icon + '<span><b>' + title + '</b><span class="sub">' + desc + '</span></span></button>'; }
+    return '<div class="logo"><div class="crew">' + avatar(2, 64) + avatar(0, 84, "imp") + avatar(3, 64) + '</div><h1 style="font-size:46px">Juegos de bolsillo</h1><p class="sub">Un solo celu para toda la juntada.</p></div>' +
+      (typeof installHelpHTML === "function" && S.installHelp ? installHelpHTML() : "") +
+      resumeHTML() +
+      card("impostor", avatar(0, 56, "imp"), "Impostor", "Una palabra secreta y alguien que miente. También con asesino, detective y médico.") +
+      card("quien", avatar(2, 56), "Quién es quién", "Uno piensa algo y el resto adivina con preguntas de sí o no.") +
+      card("primero", avatar(4, 56), "El primero en...", "¿Quién del grupo sería el primero en...? Señalen a la cuenta de tres.");
+  }
+
+  function viewQSetup() {
+    var tiles = CATS.filter(function (c) { return c !== "Tus palabras"; }).map(function (c) { return '<button class="tile" data-act="qcat" data-v="' + esc(c) + '" aria-pressed="' + (S.qcat === c) + '">' + esc(c) + '</button>'; }).join("");
+    var opts = [10, 15, 20, 30].map(function (n) { return '<option value="' + n + '"' + (S.qmax === n ? " selected" : "") + '>' + n + ' preguntas</option>'; }).join("");
+    return '<div class="logo"><h1 style="font-size:44px">Quién es quién</h1><p class="sub">Uno piensa algo y los demás adivinan con preguntas de sí o no.</p></div>' +
+      playersPanel() +
+      '<section class="panel"><span class="label">Categoría</span><div class="tiles">' + tiles + '</div></section>' +
+      '<section class="panel"><div class="field"><label for="qmax">Preguntas por ronda</label><select id="qmax" data-act="qmax">' + opts + '</select></div></section>' +
+      '<p class="err" role="alert">' + esc(S.err) + '</p><button class="btn primary" data-act="qstart">¡Jugar!</button>';
+  }
+  function startQRound() {
+    var q = S.q; q.round++; q.word = pickWord(q.cat); q.used = 0; q.log = []; q.sel = -1; q.outcome = ""; q.guesser = -1;
+    S.flipped = false; go("q_pass");
+  }
+  function qFinish(kind) {
+    var q = S.q; q.outcome = kind;
+    if (kind === "right") q.scores[q.names[q.guesser]] += 1; else q.scores[q.names[q.knower]] += 2;
+    go("q_end");
+    if (kind === "right") { SFX.win(); confetti(["#FFD23F", "#3DD9EB", "#7CE36B", "#B28CFF"]); } else { SFX.lose(); }
+  }
+  function viewQPass() {
+    var q = S.q, n = q.names[q.knower];
+    return '<div class="stage"><span class="label">Ronda ' + q.round + ' · le toca pensar a</span>' + avatar(q.knower, 150, "", "big") + '<div class="big-name">' + esc(n) + '</div></div>' +
+      '<p class="sub" style="text-align:center">Pasale el celu a ' + esc(n) + '. Los demás no miren la pantalla.</p>' +
+      '<button class="btn primary" data-act="qsee">Soy ' + esc(n) + '</button>';
+  }
+  function viewQSee() {
+    var q = S.q;
+    return '<button class="flip' + (S.flipped ? " on" : "") + '" data-act="flip" aria-label="Dar vuelta la carta para ver tu palabra"><div class="inner"><div class="face front"><div class="q">?</div><p class="label" style="color:var(--yellow)">Tocá para ver tu palabra</p></div>' +
+      '<div class="face back">' + avatar(q.knower, 96) + '<span class="label">Pensá en</span><div class="word">' + esc(q.word) + '</div><p class="sub">Categoría: ' + esc(q.cat) + '</p></div></div></button>' +
+      '<button id="hidebtn" class="btn primary" data-act="qhide"' + (S.flipped ? "" : ' aria-disabled="true"') + '>Ocultar y empezar</button>';
+  }
+  function viewQPlay() {
+    var q = S.q, left = q.max - q.used, kn = q.names[q.knower];
+    var last = q.log.slice(-6).map(function (x) { return '<span class="tag ' + (x.a === "Sí" ? "civ" : "imp") + '">' + x.n + ' · ' + esc(x.a) + '</span>'; }).join("");
+    return '<div class="stage"><span class="label">Piensa</span>' + avatar(q.knower, 90) + '<div class="big-name" style="font-size:34px">' + esc(kn) + '</div></div>' +
+      '<section class="panel center"><span class="label">Preguntas hechas</span><div class="timer">' + q.used + ' / ' + q.max + '</div><p class="sub">Quedan ' + left + '. Los demás preguntan y ' + esc(kn) + ' toca Sí o No.</p></section>' +
+      '<div class="duo"><button class="btn yes" data-act="qans" data-v="Sí">Sí</button><button class="btn danger" data-act="qans" data-v="No">No</button></div>' +
+      (last ? '<div class="seats">' + last + '</div>' : '') +
+      '<button class="btn" data-act="qguess">Alguien quiere adivinar</button>' +
+      (q.log.length ? '<button class="btn small" data-act="qundo">Deshacer la última</button>' : '');
+  }
+  function viewQGuess() {
+    var q = S.q;
+    var list = q.names.map(function (n, i) { return i; }).filter(function (i) { return i !== q.knower; }).map(function (i) {
+      return '<button class="cand" data-act="qpick" data-i="' + i + '" aria-pressed="' + (q.sel === i) + '">' + avatar(i, 64) + '<span>' + esc(q.names[i]) + '</span></button>';
+    }).join("");
+    return '<section class="panel center"><span class="label">Alguien adivinó</span><h2 style="font-size:32px">¿Quién se anima?</h2><p class="sub">Elegí quién dio la respuesta. ' + esc(q.names[q.knower]) + ' confirma si acertó.</p></section>' +
+      '<div class="pick">' + list + '</div><p class="err" role="alert">' + esc(S.err) + '</p>' +
+      '<button class="btn yes" data-act="qright">¡Acertó!</button><button class="btn danger" data-act="qwrong">No era</button><button class="btn small" data-act="qback">Volver</button>';
+  }
+  function viewQEnd() {
+    var q = S.q, right = q.outcome === "right";
+    return '<section class="panel center"><span class="label">La palabra era</span><div class="word">' + esc(q.word) + '</div><p class="sub">' + esc(q.cat) + '</p>' +
+      (right ? '<h2 style="font-size:32px;color:var(--lime)">¡' + esc(q.names[q.guesser]) + ' acertó!</h2><p class="sub">Con ' + q.used + ' pregunta' + (q.used === 1 ? "" : "s") + '. Suma 1 punto.</p>'
+             : '<h2 style="font-size:32px;color:var(--pink)">Nadie adivinó</h2><p class="sub">' + esc(q.names[q.knower]) + ' se lleva 2 puntos.</p>') + '</section>' +
+      scoreboardHTML(q.names, function (i) { return q.scores[q.names[i]]; }) +
+      '<button class="btn primary" data-act="qnext">Siguiente ronda</button>' +
+      '<button class="btn small" data-act="qsetup">Cambiar jugadores o categoría</button><button class="btn small" data-act="tomenu">Volver al menú</button>';
+  }
+
+  function viewPSetup() {
+    var tiles = ["suave", "picante", "locuras"].map(function (k) { return '<button class="tile" data-act="ppack" data-v="' + k + '" aria-pressed="' + (S.ppack === k) + '">' + PNAME[k] + '</button>'; }).join("");
+    var opts = [5, 10, 15, 20].map(function (n) { return '<option value="' + n + '"' + (S.prounds === n ? " selected" : "") + '>' + n + ' preguntas</option>'; }).join("");
+    return '<div class="logo"><h1 style="font-size:44px">El primero en...</h1><p class="sub">¿Quién del grupo sería el primero en...? Señalen a la cuenta de tres.</p></div>' +
+      playersPanel() +
+      '<section class="panel"><span class="label">Nivel</span><div class="tiles">' + tiles + '</div><p class="sub" style="font-size:14px">' + PDESC[S.ppack] + '</p></section>' +
+      '<section class="panel"><div class="field"><label for="prounds">Cantidad</label><select id="prounds" data-act="prounds">' + opts + '</select></div></section>' +
+      '<p class="err" role="alert">' + esc(S.err) + '</p><button class="btn primary" data-act="pstart">¡Jugar!</button>';
+  }
+  function viewPRound() {
+    var p = S.p, qn = p.deck[p.idx];
+    if (p.phase === "card") {
+      return '<section class="panel center"><span class="label">Pregunta ' + (p.idx + 1) + ' de ' + p.deck.length + '</span><p class="sub">¿Quién sería el primero en...</p><div class="word" style="font-size:40px">' + esc(qn) + '?</div></section>' +
+        '<button class="btn primary" data-act="pcount">A la cuenta de tres, ¡señalen!</button>';
+    }
+    if (p.phase === "cd") {
+      return '<section class="panel center"><p class="sub">¿Quién sería el primero en... ' + esc(qn) + '?</p><div class="timer" style="font-size:130px">' + p.cd + '</div></section>';
+    }
+    var total = p.votes.reduce(function (a, b) { return a + b; }, 0);
+    var list = p.names.map(function (n, i) {
+      return '<button class="cand" data-act="pvote" data-i="' + i + '">' + avatar(i, 64) + '<span>' + esc(n) + '</span><b class="vn">' + p.votes[i] + '</b></button>';
+    }).join("");
+    return '<section class="panel center"><span class="label">¡Señalen ya!</span><p class="sub">¿Primero en... ' + esc(qn) + '?</p><p>Tocá a cada jugador una vez por cada dedo que lo señala.</p></section>' +
+      '<div class="pick">' + list + '</div><p class="sub" style="text-align:center">Votos cargados: ' + total + '</p>' +
+      '<p class="err" role="alert">' + esc(S.err) + '</p><button class="btn primary" data-act="pres">Ver resultado</button><button class="btn small" data-act="pundo">Deshacer el último voto</button>';
+  }
+  function viewPRes() {
+    var p = S.p, h = p.hist[p.hist.length - 1], max = Math.max.apply(null, h.votes);
+    var win = h.votes.map(function (v, i) { return v === max ? i : -1; }).filter(function (i) { return i >= 0; });
+    var order = p.names.map(function (n, i) { return i; }).sort(function (a, b) { return h.votes[b] - h.votes[a]; });
+    var bars = order.map(function (i) {
+      return '<div class="r">' + avatar(i, 30) + '<span>' + esc(p.names[i]) + '</span><span class="bar"><i style="width:' + Math.round(h.votes[i] / max * 100) + '%"></i></span><span class="pts">' + h.votes[i] + '</span></div>';
+    }).join("");
+    return '<section class="panel center"><span class="label">El primero en...</span><p class="sub">' + esc(h.q) + '</p><div class="seats" style="gap:12px">' + win.map(function (i) { return avatar(i, 84, "", "big"); }).join("") + '</div>' +
+      '<div class="big-name" style="font-size:38px">' + win.map(function (i) { return esc(p.names[i]); }).join(" y ") + '</div><p class="sub">' + max + ' voto' + (max === 1 ? "" : "s") + (win.length > 1 ? " · empate" : "") + '</p></section>' +
+      '<section class="panel"><div class="rank">' + bars + '</div></section>' +
+      '<button class="btn primary" data-act="pnext">' + (p.idx + 1 >= p.deck.length ? "Ver resumen" : "Siguiente pregunta") + '</button>';
+  }
+  function viewPEnd() {
+    var p = S.p, mx = Math.max.apply(null, p.totals), mn = Math.min.apply(null, p.totals);
+    function who(v) { return p.totals.map(function (t, i) { return t === v ? esc(p.names[i]) : null; }).filter(Boolean).join(" y "); }
+    var order = p.names.map(function (n, i) { return i; }).sort(function (a, b) { return p.totals[b] - p.totals[a]; });
+    var rows = order.map(function (i) {
+      return '<div class="r">' + avatar(i, 30) + '<span>' + esc(p.names[i]) + '</span><span class="bar"><i style="width:' + (mx ? Math.round(p.totals[i] / mx * 100) : 0) + '%"></i></span><span class="pts">' + p.totals[i] + '</span></div>';
+    }).join("");
+    return '<section class="panel center"><span class="label">Resumen de la noche</span><h2 style="font-size:32px">Los títulos</h2>' +
+      '<p class="sub">El más votado</p><div class="big-name" style="font-size:36px;color:var(--yellow)">' + who(mx) + '</div><p class="sub">' + mx + ' voto' + (mx === 1 ? "" : "s") + ' en total</p>' +
+      (mn !== mx ? '<p class="sub" style="margin-top:8px">El más santo</p><div class="big-name" style="font-size:30px;color:var(--cyan)">' + who(mn) + '</div><p class="sub">' + mn + ' voto' + (mn === 1 ? "" : "s") + '</p>' : '') + '</section>' +
+      '<section class="panel"><span class="label">Votos de todo el juego</span><div class="rank">' + rows + '</div></section>' +
+      '<button class="btn primary" data-act="pstart">Jugar de nuevo</button>' +
+      '<button class="btn small" data-act="psetup">Cambiar nivel o jugadores</button><button class="btn small" data-act="tomenu">Volver al menú</button>';
+  }
+
   function render() {
-    var v = { setup: viewSetup, pass: viewPass, reveal: viewReveal, round: viewRound, vote: viewVote, verdict: viewVerdict, end: viewEnd, kpass: viewKPass, kact: viewKAct, kres: viewKRes }[S.screen];
+    var v = { setup: viewSetup, pass: viewPass, reveal: viewReveal, round: viewRound, vote: viewVote, verdict: viewVerdict, end: viewEnd, kpass: viewKPass, kact: viewKAct, kres: viewKRes, menu: viewMenu, q_setup: viewQSetup, q_pass: viewQPass, q_see: viewQSee, q_play: viewQPlay, q_guess: viewQGuess, q_end: viewQEnd, p_setup: viewPSetup, p_round: viewPRound, p_res: viewPRes, p_end: viewPEnd }[S.screen];
     app.innerHTML = topbar() + '<div class="enter" style="display:flex;flex-direction:column;gap:18px;min-width:0">' + v() + '</div>';
   }
 
@@ -698,6 +883,8 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   });
   app.addEventListener("change", function (e) {
     if (e.target.dataset.act === "mins") S.minutes = +e.target.value;
+    else if (e.target.dataset.act === "qmax") S.qmax = +e.target.value;
+    else if (e.target.dataset.act === "prounds") S.prounds = +e.target.value;
   });
   app.addEventListener("click", function (e) {
     if (S.music) musicStart();
@@ -709,13 +896,13 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
         var ev = S.installEvt; S.installEvt = null;
         try { ev.prompt(); ev.userChoice.then(function (r) { if (r && r.outcome === "accepted") S.installed = true; render(); }); } catch (err) { S.installHelp = true; }
         render();
-      } else { S.installHelp = true; go("setup"); }
+      } else { S.installHelp = true; go("menu"); }
     }
     else if (a === "installclose") { S.installHelp = false; render(); }
     else if (a === "sound") { S.sound = !S.sound; savePrefs(); render(); }
     else if (a === "music") { S.music = !S.music; if (S.music) musicStart(); else musicStop(); savePrefs(); render(); }
     else if (a === "exit") {
-      if (S.exitArm) { S.exitArm = false; go("setup"); }
+      if (S.exitArm) { S.exitArm = false; if (IMP_SCREENS.indexOf(S.screen) > -1 || S.screen === "end") clearSave(); go("menu"); }
       else { S.exitArm = true; render(); setTimeout(function () { if (S.exitArm) { S.exitArm = false; render(); } }, 3000); }
     }
     else if (a === "add") { S.names.push(""); render(); var el = document.getElementById("p" + (S.names.length - 1)); if (el) el.focus(); }
@@ -745,6 +932,68 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
       g.out = S.sel; g.alive[S.sel] = false; S.sel = -1; go("verdict"); SFX.boom(); buzz([60, 40, 60]);
     }
     else if (a === "next") { if (g.mode === "killer") startNight(); else { g.starter = pick(aliveIdx()); go("round"); } }
+    else if (a === "tomenu") { go("menu"); }
+    else if (a === "open") { go({ impostor: "setup", quien: "q_setup", primero: "p_setup" }[b.dataset.g] || "menu"); }
+    else if (a === "qcat") { S.qcat = b.dataset.v; render(); }
+    else if (a === "ppack") { S.ppack = b.dataset.v; render(); }
+    else if (a === "qstart") {
+      var qn = filledNames();
+      if (qn.length < 2) { S.err = "Hacen falta al menos 2 jugadores con nombre."; render(); return; }
+      try { localStorage.setItem("impostor-names", JSON.stringify(qn)); } catch (err) {}
+      S.q = { names: qn, cat: S.qcat, max: S.qmax, knower: Math.floor(Math.random() * qn.length), scores: {}, round: 0, word: "", used: 0, log: [], sel: -1, outcome: "", guesser: -1 };
+      qn.forEach(function (n) { S.q.scores[n] = 0; });
+      startQRound();
+    }
+    else if (a === "qsee") { S.flipped = false; go("q_see"); }
+    else if (a === "qhide") { if (!S.flipped) return; S.flipped = false; go("q_play"); }
+    else if (a === "qans") {
+      var q1 = S.q; q1.used++; q1.log.push({ n: q1.used, a: b.dataset.v });
+      if (q1.used >= q1.max) qFinish("none"); else render();
+    }
+    else if (a === "qundo") { var q2 = S.q; if (q2.log.length) { q2.log.pop(); q2.used--; } render(); }
+    else if (a === "qguess") { S.q.sel = -1; go("q_guess"); }
+    else if (a === "qpick") { S.q.sel = +b.dataset.i; S.err = ""; render(); }
+    else if (a === "qback") { go("q_play"); }
+    else if (a === "qright") {
+      var q3 = S.q; if (q3.sel < 0) { S.err = "Elegí quién adivinó."; render(); return; }
+      q3.guesser = q3.sel; qFinish("right");
+    }
+    else if (a === "qwrong") {
+      var q4 = S.q; if (q4.sel < 0) { S.err = "Elegí quién intentó."; render(); return; }
+      q4.used++; q4.log.push({ n: q4.used, a: q4.names[q4.sel] + " falló" });
+      if (q4.used >= q4.max) qFinish("none"); else go("q_play");
+    }
+    else if (a === "qnext") { S.q.knower = (S.q.knower + 1) % S.q.names.length; startQRound(); }
+    else if (a === "qsetup") { go("q_setup"); }
+    else if (a === "pstart") {
+      var pn = filledNames();
+      if (pn.length < 3) { S.err = "Hacen falta al menos 3 jugadores con nombre."; render(); return; }
+      try { localStorage.setItem("impostor-names", JSON.stringify(pn)); } catch (err) {}
+      S.p = { names: pn, pack: S.ppack, deck: shuffle(PACKS[S.ppack]).slice(0, S.prounds), idx: 0, votes: pn.map(function () { return 0; }), totals: pn.map(function () { return 0; }), hist: [], undo: [], phase: "card", cd: 3 };
+      go("p_round");
+    }
+    else if (a === "pcount") {
+      var p1 = S.p; p1.phase = "cd"; p1.cd = 3; render(); tone(520, 0.12, "triangle", 0, 0.06);
+      S.timer = setInterval(function () {
+        p1.cd--;
+        if (p1.cd <= 0) { clearTimer(); p1.phase = "vote"; render(); SFX.boom(); buzz(80); }
+        else { render(); tone(520 + (3 - p1.cd) * 120, 0.12, "triangle", 0, 0.06); }
+      }, 900);
+    }
+    else if (a === "pvote") { var p2 = S.p, pi = +b.dataset.i; p2.votes[pi]++; p2.undo.push(pi); S.err = ""; render(); }
+    else if (a === "pundo") { var p3 = S.p, pu = p3.undo.pop(); if (pu !== undefined) p3.votes[pu]--; render(); }
+    else if (a === "pres") {
+      var p4 = S.p, tot = p4.votes.reduce(function (x, y) { return x + y; }, 0);
+      if (tot < 1) { S.err = "Cargá al menos un voto."; render(); return; }
+      p4.votes.forEach(function (v, i) { p4.totals[i] += v; });
+      p4.hist.push({ q: p4.deck[p4.idx], votes: p4.votes.slice() });
+      go("p_res");
+    }
+    else if (a === "pnext") {
+      var p5 = S.p; p5.idx++; p5.votes = p5.names.map(function () { return 0; }); p5.undo = []; p5.phase = "card";
+      if (p5.idx >= p5.deck.length) { go("p_end"); SFX.win(); confetti(["#FFD23F", "#3DD9EB", "#FF4D6D", "#B28CFF"]); } else go("p_round");
+    }
+    else if (a === "psetup") { go("p_setup"); }
     else if (a === "resume") {
       var sv = S.saved; if (!sv) return;
       S.g = sv.g; S.scores = sv.scores || {}; S.mode = sv.mode || "classic"; S.minutes = sv.minutes || 0; S.impostors = sv.impostors || 1; S.cat = sv.cat || S.cat;
