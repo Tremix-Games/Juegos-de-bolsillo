@@ -52,7 +52,18 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-main { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+main { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: calc(100vh - 54px); min-height: calc(100svh - 54px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+main > .enter { flex: 1; }
+.enter > .grow { flex: 1; justify-content: center; }
+.enter > .panel.grow { gap: 16px; }
+.menu { flex: 1; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.menu .logo { flex: 1; justify-content: center; gap: 10px; }
+.gcard.big { padding: 14px 16px; gap: 14px; }
+.gcard.big b { font-size: 28px; }
+.gcard.big .sub { font-size: 14px; margin-top: 4px; }
+.gcard .go { margin-left: auto; flex: none; font-family: var(--display); font-size: 30px; color: var(--yellow); line-height: 1; }
+.chip { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 999px; background: var(--deep); border: 2px solid var(--edge); color: var(--cyan); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+
 h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; line-height: 1; letter-spacing: 0.01em; }
 p { margin: 0; }
 .sub { color: var(--muted); font-weight: 500; }
@@ -124,7 +135,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 .seats svg { opacity: .35; }
 .seats svg.now { opacity: 1; transform: scale(1.18); }
 
-.flip { perspective: 1100px; width: 100%; height: 360px; padding: 0; border: 0; background: none; color: inherit; display: block; }
+.flip { perspective: 1100px; width: 100%; height: clamp(360px, 58svh, 560px); padding: 0; border: 0; background: none; color: inherit; display: block; }
 .flip .inner { position: relative; width: 100%; height: 100%; transition: transform .65s cubic-bezier(.3,1.3,.5,1); transform-style: preserve-3d; }
 .flip.on .inner { transform: rotateY(180deg); }
 .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px 18px; text-align: center; box-shadow: 0 8px 0 var(--deep); }
@@ -176,6 +187,8 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 .gcard .sub { display: block; font-size: 14px; margin-top: 4px; font-weight: 500; }
 .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .btn.yes { --face: var(--lime); --edge-c: #3E8A33; --ink: #0C2A06; }
+.btn.cyan { --face: var(--cyan); --edge-c: #1B8794; --ink: #04303A; }
+.pill.home { background: var(--cyan); border-color: var(--cyan); color: #04303A; font-weight: 800; }
 .cand .vn { font-family: var(--display); font-weight: 400; font-size: 28px; color: var(--yellow); line-height: 1; }
 .bar { flex: 1; min-width: 40px; height: 12px; border-radius: 8px; background: #1B1238; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--yellow); border-radius: 8px; }
@@ -539,7 +552,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   function viewPass() {
     var g = S.g, n = g.players[g.reveal];
     var seats = g.players.map(function (_, i) { return avatar(i, 30, "", i === g.reveal ? "now" : ""); }).join("");
-    return '<div class="stage"><span class="label">Jugador ' + (g.reveal + 1) + ' de ' + g.players.length + '</span>' + avatar(g.reveal, 150, "", "big") +
+    return '<div class="stage grow"><span class="label">Jugador ' + (g.reveal + 1) + ' de ' + g.players.length + '</span>' + avatar(g.reveal, 170, "", "big") +
       '<p class="sub">Pasale el celu a</p><div class="big-name">' + esc(n) + '</div></div>' +
       '<div class="seats">' + seats + '</div>' +
       '<p class="sub center" style="text-align:center">Que nadie más mire la pantalla.</p>' +
@@ -564,7 +577,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     var timer = S.minutes
       ? '<section class="panel center"><div class="ring" id="ringbox"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#3A2A6B" stroke-width="14"/><circle id="ring" cx="100" cy="100" r="88" fill="none" stroke="#FFD23F" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="0" transform="rotate(-90 100 100)"/></svg><div class="clock" id="clock">' + fmt(total) + '</div></div><button class="btn small" data-act="clock">Arrancar cuenta</button></section>'
       : '<section class="panel center"><p class="sub">Sin límite de tiempo. Voten cuando estén listos.</p></section>';
-    return '<div class="stage"><span class="label">Empieza</span>' + avatar(st, 110, "", "big") + '<div class="big-name">' + esc(g.players[st]) + '</div></div>' +
+    return '<div class="stage grow"><span class="label">Empieza</span>' + avatar(st, 110, "", "big") + '<div class="big-name">' + esc(g.players[st]) + '</div></div>' +
       '<section class="panel"><div class="steps"><div class="step"><i>1</i>' + (g.mode === "killer" ? "Repasen lo que pasó anoche" : "Cada uno dice una pista de una palabra") + '</div><div class="step"><i>2</i>' + (g.mode === "killer" ? "Debatan quién es el asesino" : "Debatan quién miente") + '</div><div class="step"><i>3</i>Voten y señalen</div></div></section>' +
       timer + '<button class="btn danger" data-act="vote">Ir a votar</button>';
   }
@@ -595,7 +608,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   }
   function viewVerdict() {
     var g = S.g, i = g.out, imp = isImp(i), end = checkEnd(), remImp = aliveIdx().filter(isImp).length;
-    return '<div class="stage shake"><span class="label">Eliminado</span>' + avatar(i, 160, imp ? "imp" : "", "big") + '<div class="big-name">' + esc(g.players[i]) + '</div>' +
+    return '<div class="stage grow shake"><span class="label">Eliminado</span>' + avatar(i, 160, imp ? "imp" : "", "big") + '<div class="big-name">' + esc(g.players[i]) + '</div>' +
       '<div><span class="stamp ' + (imp ? "imp" : "civ") + '">' + (g.mode === "killer" ? (imp ? "Era el asesino" : "No era el asesino") : (imp ? "Era impostor" : "Era inocente")) + '</span></div>' +
       (!end && g.mode !== "killer" ? '<p class="sub" style="margin-top:10px">Quedan ' + remImp + ' impostor' + (remImp === 1 ? "" : "es") + ' entre ' + aliveIdx().length + ' jugadores.</p>' : '') + '</div>' +
       (end ? '<button class="btn primary" data-act="finish">Ver resultado</button>' : '<button class="btn primary" data-act="next">' + (g.mode === "killer" ? "Empezar la noche" : "Otra ronda de pistas") + '</button>');
@@ -611,7 +624,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
       '<section class="panel"><span class="label">Quién era quién</span>' + who + '</section>' +
       '<section class="panel"><span class="label">Tabla de puntos</span><div class="rank">' + rank + '</div><p class="sub" style="font-size:13px">Inocentes suman 1, impostores suman 2.</p></section>' +
       '<button class="btn primary" data-act="again">Otra ronda</button>' +
-      '<button class="btn small" data-act="settings">Cambiar jugadores o reglas</button><button class="btn small" data-act="tomenu">Volver al menú</button>';
+      '<button class="btn small" data-act="settings">Cambiar jugadores o reglas</button><button class="btn cyan" data-act="tomenu">← Volver al menú</button>';
   }
 
   var ROLE_NAMES = { asesino: "Asesino", detective: "Detective", medico: "Médico", civil: "Inocente" };
@@ -659,7 +672,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   }
   function viewKPass() {
     var g = S.g, n = g.night, i = n.order[n.i];
-    return '<div class="stage"><span class="label">Noche ' + g.nightNo + ' · turno ' + (n.i + 1) + ' de ' + n.order.length + '</span>' + avatar(i, 150, "", "big") + '<p class="sub">Pasale el celu a</p><div class="big-name">' + esc(g.players[i]) + '</div></div>' +
+    return '<div class="stage grow"><span class="label">Noche ' + g.nightNo + ' · turno ' + (n.i + 1) + ' de ' + n.order.length + '</span>' + avatar(i, 150, "", "big") + '<p class="sub">Pasale el celu a</p><div class="big-name">' + esc(g.players[i]) + '</div></div>' +
       '<p class="sub" style="text-align:center">Que nadie más mire la pantalla.</p>' +
       '<button class="btn primary" data-act="ksee">Soy ' + esc(g.players[i]) + '</button>';
   }
@@ -720,8 +733,8 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   }
   function exitPill() {
     if (S.screen === "menu") return "";
-    if (SETUPS.indexOf(S.screen) > -1) return '<button class="pill" data-act="tomenu">Menú</button>';
-    return '<button class="pill" data-act="exit">' + (S.exitArm ? "¿Seguro? Salir" : "Salir") + '</button>';
+    if (SETUPS.indexOf(S.screen) > -1) return '<button class="pill home" data-act="tomenu">← Menú</button>';
+    return '<button class="pill home" data-act="exit">' + (S.exitArm ? "¿Seguro? Volver al menú" : "← Menú") + '</button>';
   }
   function filledNames() { return S.names.map(function (n) { return n.trim(); }).filter(Boolean); }
   function playersPanel() {
@@ -754,13 +767,13 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     return out;
   }
   function viewMenu() {
-    function card(g, icon, title, desc) { return '<button class="gcard" data-act="open" data-g="' + g + '">' + icon + '<span><b>' + title + '</b><span class="sub">' + desc + '</span></span></button>'; }
-    return '<div class="logo"><div class="crew">' + avatar(2, 64) + avatar(0, 84, "imp") + avatar(3, 64) + '</div><h1 style="font-size:46px">Juegos de bolsillo</h1><p class="sub">Un solo celu para toda la juntada.</p></div>' +
+    function card(g, icon, title, desc, chip) { return '<button class="gcard big" data-act="open" data-g="' + g + '">' + icon + '<span><b>' + title + '</b><span class="sub">' + desc + '</span><span class="chip">' + chip + '</span></span><span class="go" aria-hidden="true">›</span></button>'; }
+    return '<div class="menu"><div class="logo"><div class="crew">' + avatar(2, 60) + avatar(0, 80, "imp") + avatar(3, 60) + '</div><h1 style="font-size:46px">Juegos de bolsillo</h1><p class="sub" style="font-size:16px">Un solo celu para toda la juntada.</p></div>' +
       (typeof installHelpHTML === "function" && S.installHelp ? installHelpHTML() : "") +
       resumeHTML() +
-      card("impostor", avatar(0, 56, "imp"), "Impostor", "Una palabra secreta y alguien que miente. También con asesino, detective y médico.") +
-      card("quien", avatar(2, 56), "Quién es quién", "Uno piensa algo y el resto adivina con preguntas de sí o no.") +
-      card("primero", avatar(4, 56), "El primero en...", "¿Quién del grupo sería el primero en...? Señalen a la cuenta de tres.");
+      card("impostor", avatar(0, 60, "imp"), "Impostor", "Una palabra secreta y alguien que miente. También con asesino, detective y médico.", "2 modos") +
+      card("quien", avatar(2, 60), "Quién es quién", "Uno piensa algo y el resto adivina con preguntas de sí o no.", "Sí o no") +
+      card("primero", avatar(4, 60), "El primero en...", "¿Quién del grupo sería el primero en...? Señalen a la cuenta de tres.", "8 versiones") + '</div>';
   }
 
   function viewQSetup() {
@@ -784,7 +797,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   }
   function viewQPass() {
     var q = S.q, n = q.names[q.knower];
-    return '<div class="stage"><span class="label">Ronda ' + q.round + ' · le toca pensar a</span>' + avatar(q.knower, 150, "", "big") + '<div class="big-name">' + esc(n) + '</div></div>' +
+    return '<div class="stage grow"><span class="label">Ronda ' + q.round + ' · le toca pensar a</span>' + avatar(q.knower, 150, "", "big") + '<div class="big-name">' + esc(n) + '</div></div>' +
       '<p class="sub" style="text-align:center">Pasale el celu a ' + esc(n) + '. Los demás no miren la pantalla.</p>' +
       '<button class="btn primary" data-act="qsee">Soy ' + esc(n) + '</button>';
   }
@@ -820,9 +833,20 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
              : '<h2 style="font-size:32px;color:var(--pink)">Nadie adivinó</h2><p class="sub">' + esc(q.names[q.knower]) + ' se lleva 2 puntos.</p>') + '</section>' +
       scoreboardHTML(q.names, function (i) { return q.scores[q.names[i]]; }) +
       '<button class="btn primary" data-act="qnext">Siguiente ronda</button>' +
-      '<button class="btn small" data-act="qsetup">Cambiar jugadores o categoría</button><button class="btn small" data-act="tomenu">Volver al menú</button>';
+      '<button class="btn small" data-act="qsetup">Cambiar jugadores o categoría</button><button class="btn cyan" data-act="tomenu">← Volver al menú</button>';
   }
 
+  function loadUsedQ() { try { return JSON.parse(localStorage.getItem("impostor-usedq") || "{}") || {}; } catch (e) { return {}; } }
+  function saveUsedQ(pack, list) { var u = loadUsedQ(); u[pack] = list; try { localStorage.setItem("impostor-usedq", JSON.stringify(u)); } catch (e) {} }
+  function markUsedQ(pack, q) { var l = loadUsedQ()[pack] || []; if (l.indexOf(q) < 0) { l.push(q); saveUsedQ(pack, l); } }
+  function dealQuestions(pack, n) {
+    var all = PACKS[pack], used = loadUsedQ()[pack] || [];
+    var fresh = shuffle(all.filter(function (q) { return used.indexOf(q) < 0; }));
+    if (fresh.length >= n) return fresh.slice(0, n);
+    var rest = shuffle(all.filter(function (q) { return fresh.indexOf(q) < 0; }));
+    saveUsedQ(pack, []);
+    return fresh.concat(rest).slice(0, n);
+  }
   function viewPSetup() {
     var tiles = Object.keys(PACKS).map(function (k) { return '<button class="tile" data-act="ppack" data-v="' + k + '" aria-pressed="' + (S.ppack === k) + '">' + PNAME[k] + '</button>'; }).join("");
     var opts = [5, 10, 15, 20].map(function (n) { return '<option value="' + n + '"' + (S.prounds === n ? " selected" : "") + '>' + n + ' preguntas</option>'; }).join("");
@@ -835,11 +859,11 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   function viewPRound() {
     var p = S.p, qn = p.deck[p.idx];
     if (p.phase === "card") {
-      return '<section class="panel center"><span class="label">Pregunta ' + (p.idx + 1) + ' de ' + p.deck.length + '</span><div class="word" style="font-size:30px;line-height:1.15">' + esc(qn) + '</div></section>' +
+      return '<section class="panel center grow"><span class="label">Pregunta ' + (p.idx + 1) + ' de ' + p.deck.length + '</span><div class="word" style="font-size:36px;line-height:1.15">' + esc(qn) + '</div></section>' +
         '<button class="btn primary" data-act="pcount">A la cuenta de tres, ¡señalen!</button>';
     }
     if (p.phase === "cd") {
-      return '<section class="panel center"><p class="sub">' + esc(qn) + '</p><div class="timer" style="font-size:130px">' + p.cd + '</div></section>';
+      return '<section class="panel center grow"><p class="sub">' + esc(qn) + '</p><div class="timer" style="font-size:150px">' + p.cd + '</div></section>';
     }
     var total = p.votes.reduce(function (a, b) { return a + b; }, 0);
     var list = p.names.map(function (n, i) {
@@ -873,7 +897,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
       (mn !== mx ? '<p class="sub" style="margin-top:8px">El más santo</p><div class="big-name" style="font-size:30px;color:var(--cyan)">' + who(mn) + '</div><p class="sub">' + mn + ' voto' + (mn === 1 ? "" : "s") + '</p>' : '') + '</section>' +
       '<section class="panel"><span class="label">Votos de todo el juego</span><div class="rank">' + rows + '</div></section>' +
       '<button class="btn primary" data-act="pstart">Jugar de nuevo</button>' +
-      '<button class="btn small" data-act="psetup">Cambiar versión o jugadores</button><button class="btn small" data-act="tomenu">Volver al menú</button>';
+      '<button class="btn small" data-act="psetup">Cambiar versión o jugadores</button><button class="btn cyan" data-act="tomenu">← Volver al menú</button>';
   }
 
   function render() {
@@ -974,7 +998,8 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
       var pn = filledNames();
       if (pn.length < 2) { S.err = "Hacen falta al menos 2 jugadores con nombre."; render(); return; }
       try { localStorage.setItem("impostor-names", JSON.stringify(pn)); } catch (err) {}
-      S.p = { names: pn, pack: S.ppack, deck: shuffle(PACKS[S.ppack]).slice(0, S.prounds), idx: 0, votes: pn.map(function () { return 0; }), totals: pn.map(function () { return 0; }), hist: [], undo: [], phase: "card", cd: 3 };
+      S.p = { names: pn, pack: S.ppack, deck: dealQuestions(S.ppack, S.prounds), idx: 0, votes: pn.map(function () { return 0; }), totals: pn.map(function () { return 0; }), hist: [], undo: [], phase: "card", cd: 3 };
+      markUsedQ(S.ppack, S.p.deck[0]);
       go("p_round");
     }
     else if (a === "pcount") {
@@ -1000,7 +1025,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
     }
     else if (a === "pnext") {
       var p5 = S.p; p5.idx++; p5.votes = p5.names.map(function () { return 0; }); p5.undo = []; p5.phase = "card";
-      if (p5.idx >= p5.deck.length) { go("p_end"); SFX.win(); confetti(["#FFD23F", "#3DD9EB", "#FF4D6D", "#B28CFF"]); } else go("p_round");
+      if (p5.idx >= p5.deck.length) { go("p_end"); SFX.win(); confetti(["#FFD23F", "#3DD9EB", "#FF4D6D", "#B28CFF"]); } else { markUsedQ(p5.pack, p5.deck[p5.idx]); go("p_round"); }
     }
     else if (a === "psetup") { go("p_setup"); }
     else if (a === "resume") {
